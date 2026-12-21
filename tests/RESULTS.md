@@ -1,5 +1,11 @@
 # Verification
 
+## Playing-only demo clips
+
+Swallowtail Jig now loads `jig-performance.mp4`: source seconds 3–77, excluding the opening fade and non-playing outro/end cards. The prepared clip is 74.007 seconds at the original 30000/1001 FPS, 854 × 480, with no audio stream. The museum demo remains its already trimmed 65-second, 1280 × 720 performance excerpt from source seconds 100–165.
+
+First and final decoded frames of both prepared assets were visually inspected and show active performance. The actual-browser suite passed both expected-duration checks, advancing inline videos, live overlays, looping, paused stability, forward/backward seeks, wide/narrow alignment, hidden-marker clearing, and pose capture. Current raw results are in `demo-browser-results.json`. Download/preparation setup was also checked with the existing local assets.
+
 ## Clearer second demonstration
 
 Replaced the cropped concert recording with a continuous seated performance excerpt by Luisa Brown from St Cecilia’s Hall. The excerpt covers source timestamps 100–165 seconds, retaining 1280 × 720 resolution and using silent H.264 MP4 for compatibility. Full framing was visually checked at source timestamps 100, 110, 120, 130, 140, 150, 155, and 160 seconds before selecting it.

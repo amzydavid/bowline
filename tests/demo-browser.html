@@ -56,6 +56,7 @@ try {
     await waitFor(() => doc.getElementById('demo-status').textContent.includes('playing muted'), () => `${clip}: ${doc.getElementById('demo-status').textContent}; ${doc.getElementById('status').textContent}; readyState=${video.readyState}`);
     video.pause();
     check(video.videoWidth > 0 && video.duration > 0, `${clip}: real video decoded`);
+    check(Math.abs(video.duration - (clip === 'jig' ? 74 : 65)) < .1, `${clip}: only the prepared playing segment is loaded`);
     check(video.loop, `${clip}: inspection player loops demo`);
     const positions = [];
     for (const time of [15,30,10]) {

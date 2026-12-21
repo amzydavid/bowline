@@ -1,6 +1,6 @@
 export const DEMO_CLIPS = [
-  {id:'jig', title:'Swallowtail Jig', creator:'Katy Adelson', filename:'swallowtail-jig.webm',
-    path:'./media/swallowtail-jig.webm',
+  {id:'jig', title:'Swallowtail Jig', creator:'Katy Adelson', filename:'jig-performance.mp4', type:'video/mp4',
+    path:'./media/jig-performance.mp4',
     source:'https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm'},
   {id:'stroh', title:'Stroh violin at St Cecilia’s Hall', creator:'St Cecilia’s Hall; performer Luisa Brown', filename:'stroh-performance.mp4', type:'video/mp4',
     path:'./media/stroh-performance.mp4',

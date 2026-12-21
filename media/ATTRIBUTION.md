@@ -7,8 +7,9 @@ These recordings are copyrighted works reused under CC BY 3.0, not public-domain
 - Creator and performer: Katy Adelson.
 - Source: https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm
 - License: Creative Commons Attribution 3.0 Unported, https://creativecommons.org/licenses/by/3.0/
-- Local file: `swallowtail-jig.webm`, Wikimedia-provided 480p VP9 transcode.
-- Changes in the demonstration: live pose markers and image-space measurements added; muted playback. No endorsement implied.
+- Source download: `swallowtail-jig.webm`, Wikimedia-provided 480p VP9 transcode.
+- Local demonstration: `jig-performance.mp4`, source timestamps 3–77 seconds, a 74-second silent 854 × 480 H.264 MP4.
+- Changes in the demonstration: opening fade-in and non-playing outro/end cards excluded, audio removed, video transcoded, and live pose markers and image-space measurements added. No endorsement implied.
 
 ## Stroh violin — St Cecilia’s Hall
 

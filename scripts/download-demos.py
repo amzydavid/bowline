@@ -27,10 +27,13 @@ for filename, url in clips.items():
             raise RuntimeError(f'{filename} is not a WebM container; original file was not replaced.')
     temporary.replace(target)
     print(f'Downloaded: {filename}')
-if not (root / 'stroh-performance.mp4').exists():
+preparation = {'jig-performance.mp4':'prepare-jig-demo.py', 'stroh-performance.mp4':'prepare-stroh-demo.py'}
+missing = {target:script for target,script in preparation.items() if not (root / target).exists()}
+if missing:
     try:
         import av
     except ImportError:
         raise SystemExit('Source videos downloaded. Install the optional preparation tool with python3 -m pip install av, then rerun this script.')
-    runpy.run_path(str(root.parent / 'scripts' / 'prepare-stroh-demo.py'), run_name='__main__')
+    for script in missing.values():
+        runpy.run_path(str(root.parent / 'scripts' / script), run_name='__main__')
 print('See media/ATTRIBUTION.md for creators, licenses, and modifications.')

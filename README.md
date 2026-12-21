@@ -16,7 +16,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open http://127.0.0.1:8000 in a current Chrome browser. Keep Terminal running; Ctrl+C stops the server. No Node or package installation is needed. Opening index.html directly is not supported because this app uses JavaScript modules.
 
-For a fresh checkout, install the optional video-preparation tool with `python3 -m pip install av`, then restore the licensed demos with `python3 scripts/download-demos.py` before starting the server. The preparation script takes the clear performance section at 100–165 seconds from the museum source and makes a silent, 720p H.264 MP4. The current local workspace already contains the prepared files. PyAV is only needed to prepare that asset, not to run the browser app. Personal videos and dataset files remain excluded from Git.
+For a fresh checkout, install the optional video-preparation tool with `python3 -m pip install av`, then restore the licensed demos with `python3 scripts/download-demos.py` before starting the server. The preparation scripts create playing-only silent H.264 MP4s: the fiddle source at 3–77 seconds (74 seconds, 480p) and the museum source at 100–165 seconds (65 seconds, 720p). Opening fades, interviews, and non-playing outros/end cards are excluded from the loaded excerpts. The current local workspace already contains the prepared files. PyAV is only needed to prepare that asset, not to run the browser app. Personal videos and dataset files remain excluded from Git.
 
 ## Try it in small steps
 
