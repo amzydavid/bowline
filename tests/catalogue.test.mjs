@@ -1,0 +1,25 @@
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {webcrypto} from 'node:crypto';
+import {runInNewContext} from 'node:vm';
+const source = await readFile(new URL('../clip-catalogue.js', import.meta.url), 'utf8');
+const checks = `
+const fields = {title:'  D major  ', source:'Own recording', license:'Unknown', exercise:'scale-one-octave', camera:'front'};
+const first = createRecord(fields);
+assert.equal(first.title, 'D major');
+assert.equal(first.video, null, 'records can be created without a video');
+assert.equal(first.reviewStatus, 'unreviewed');
+assert.throws(() => createRecord({...fields, source:'   '}), /title, source/);
+const metadata = {filename:'practice.mp4', durationSeconds:12, width:1280, height:720};
+const second = createRecord({...fields, exercise:'invalid', camera:'invalid'}, metadata);
+assert.notEqual(first.id, second.id);
+assert.equal(second.exercise, 'other');
+assert.equal(second.camera, 'unknown');
+const exported = JSON.parse(serializeCatalogue([first, second]));
+assert.equal(exported.schemaVersion, 1);
+assert.equal(exported.records.length, 2);
+assert.deepEqual(exported.records[1].video, metadata);
+assert.equal(Object.hasOwn(exported.records[1].video, 'src'), false);
+console.log('PASS: record validation, unique IDs, unreviewed labels, optional video metadata, JSON round trip');
+`;
+runInNewContext(source.replaceAll('export ', '') + checks, {assert, crypto:webcrypto, console});

@@ -1,0 +1,24 @@
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+const source = await readFile(new URL('../arm-metrics.js', import.meta.url), 'utf8');
+const checks = `
+const points = [];
+points[12] = {x:.5,y:.1,visibility:1};
+points[14] = {x:.5,y:.5,visibility:1};
+points[16] = {x:.9,y:.5,visibility:1};
+assert.equal(armMetrics(points, 1280,720).elbowAngle, 90);
+points[12] = {x:0,y:0,visibility:1};
+points[14] = {x:0,y:1,visibility:1};
+points[16] = {x:1,y:0,visibility:1};
+assert.ok(Math.abs(armMetrics(points,200,100).elbowAngle-63.43494882292201)<.0001, 'angle uses image aspect ratio');
+points[16].visibility = .1;
+assert.equal(armMetrics(points,200,100).elbowAngle, null);
+assert.equal(armMetrics(points,200,100).wrist, null);
+assert.equal(armMetrics(points,200,100).visibleCount, 2);
+assert.equal(armMetrics(null,200,100).visibleCount, 0);
+points[16] = {...points[14]};
+assert.equal(armMetrics(points,200,100).elbowAngle, null, 'degenerate arm does not show a false angle');
+console.log('PASS: right angle, aspect-ratio correction, uncertain/missing points, zero-length segments');
+`;
+runInNewContext(source.replaceAll('export ', '') + checks, {assert, console});

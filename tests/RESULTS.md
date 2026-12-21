@@ -1,0 +1,48 @@
+# Verification
+
+## Bowline continuous demos and technical background
+
+Actual-model real-time Chrome checks passed for both inline videos automatically playing muted with nonempty live canvas overlays, continuing to advance, restarting after reaching the end, and retaining playback after looping. The larger inspection player also loops selected demos. The same run passed the existing paused overlay, forward/backward seek, resize, marker visibility, and capture checks.
+
+The rendered page title is Bowline, no decorative animation button or eyebrow heading is present, and the repeated SVG score tiles have a changing horizontal transform. Raw results are in `demo-browser-results.json`. The first attempt checked markup before modules initialized; the test now waits for module initialization.
+
+Technical-background text distinguishes the implemented arm tracker from planned bow/instrument landmarks, apparent contact geometry, and exercise-specific teacher-reviewed technique feedback. No bow–string detector, correctness classifier, VioDat evaluation, or training result is claimed.
+
+## Reference arpeggio hero
+
+Rendered and visually inspected the SVG score in headless Chrome: five staff lines, 4/4, quarter-note = 85, opening rest, 32 quarter-note placements matching the supplied crop, ledger lines, and barlines. Confirmed the animation button and eyebrow heading are absent. JavaScript syntax and whitespace checks passed. A simulated animation-clock check verified the playhead position and single-note highlight at five seconds, the opening rest after looping, and no scheduled animation under reduced motion. The crop provides no clef or key signature; the implementation reproduces visual staff positions without assigning pitch names.
+
+## Licensed video demos — actual browser verification
+
+Both Wikimedia Commons CC BY 3.0 clips were downloaded and tested in isolated, real-time headless Chrome with the actual MediaPipe Lite model. This supersedes the earlier browser-unavailable limitations below for the behaviors exercised here. The first virtual-clock test timed out before video decoding; running with real time resolved that test limitation.
+
+Passed: decoding both videos, visible model predictions, nonempty rendered overlay, stable paused canvas, seeks to 15s then 30s then backward to 10s, matching video/canvas rectangles at wide and narrow widths, clearing hidden markers, and capturing a paused pose. The checks use real inference, not mock landmarks. Raw observations are in `demo-browser-results.json`.
+
+At 15/30/10 seconds, the fiddle clip had 3/3/3 points above the model visibility threshold. The concert clip had 1/0/3. Visual review of both rendered 10-second frames found the fiddle arm placement plausible, but the concert elbow is outside the image and predicted joints are misplaced despite the threshold. Accordingly the concert demo is labeled as a failure example. These checks do not measure ground-truth accuracy, and visibility is not an accuracy score.
+
+All existing overlay, catalogue, and pose-sample logic checks passed again, as did new image-angle checks for aspect ratio, uncertain/missing points, and degenerate arm segments. `git diff --check` passed. No model was trained and VioDat was not used.
+
+## Black theme and musical notes
+
+Updated app passed a JavaScript syntax check. VM checks passed for animation pause/resume and reduced-motion initialization; static checks confirmed unique HTML IDs, black background, balanced CSS blocks, and both note keyframes. The local server responded HTTP 200. Visual rendering could not be inspected because the browser host remains unavailable. No VioDat footage was downloaded and no dataset evaluation was run; access and licensing status are in `docs/viodat-access.md`.
+
+## Paused pose samples
+
+Passed VM-based checks for right-arm landmark mapping, saved coordinate isolation from later live changes, low-visibility flags, rejection during playback/seeking or with stale/disabled tracking, and JSON export metadata. The updated app passed a syntax check. Real-browser save/download interactions and real-video frame alignment remain unverified because browser access is unavailable.
+
+## Clip catalogue
+
+Record validation, whitespace trimming, unique IDs, unreviewed labels, optional video metadata, category fallbacks, and JSON serialization round trips passed in the Node tool's VM context. The updated app also passed a JavaScript syntax check. Browser form interaction, download behavior, and persistence across refresh still require manual verification; browser access is unavailable in this session.
+
+Overlay logic checks passed on December 21, 2026 using the Node execution tool and a VM context with simulated video/canvas/resize APIs. The production class and assertions from overlay.test.mjs were executed; module imports were adapted for that execution tool.
+
+- Pause preserves coordinates.
+- Seeking clears stale markers.
+- Forward and backward seeks detect the current frame.
+- Resize maps normalized coordinates to the resized video and keeps marker size consistent.
+- Playback processes a new frame.
+- Hiding markers, missing poses, and resetting the source clear the canvas.
+
+The pinned MediaPipe 0.10.21 module URL returned HTTP 200.
+
+Real browser playback, model initialization, actual joint detection, and visual alignment remain unverified: the computer/browser host was unavailable. Follow the README's three manual steps with a real clip before relying on alignment. Logic checks do not substitute for those checks.

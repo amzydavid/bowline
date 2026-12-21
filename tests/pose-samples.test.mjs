@@ -1,0 +1,28 @@
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+const source = await readFile(new URL('../pose-samples.js', import.meta.url), 'utf8');
+const checks = `
+const video = {paused:true, seeking:false, readyState:2, currentTime:1.25};
+const overlay = {detector:{}, lastTime:1.25, points:Array.from({length:33}, () => ({x:.25,y:.75,visibility:.9})), reliable:p => p.visibility >= .5};
+const sample = createPoseSample(video, overlay);
+assert.equal(sample.timestampSeconds, 1.25);
+assert.equal(sample.joints.rightShoulder.landmarkIndex, 12);
+assert.equal(sample.joints.rightElbow.landmarkIndex, 14);
+assert.equal(sample.joints.rightWrist.landmarkIndex, 16);
+overlay.points[16].x = .8;
+assert.equal(sample.joints.rightWrist.x, .25, 'saved sample is independent of live predictions');
+overlay.points[14].visibility = .2;
+assert.equal(createPoseSample(video, overlay).joints.rightElbow.passesOverlayThreshold, false);
+video.paused = false; assert.throws(() => createPoseSample(video, overlay), /Pause/);
+video.paused = true; video.seeking = true; assert.throws(() => createPoseSample(video, overlay), /Pause/);
+video.seeking = false; overlay.lastTime = 0; assert.throws(() => createPoseSample(video, overlay), /Enable tracking/);
+overlay.lastTime = 1.25; overlay.detector = null; assert.throws(() => createPoseSample(video, overlay), /Enable tracking/);
+const exported = JSON.parse(serializePoseSamples({filename:'practice.mp4'}, [sample]));
+assert.equal(exported.samples[0].reviewStatus, 'unreviewed');
+assert.equal(exported.source.filename, 'practice.mp4');
+assert.equal(exported.model.runningMode, 'IMAGE');
+assert.equal(Object.keys(exported.samples[0].joints).length, 3);
+console.log('PASS: joint mapping, snapshot isolation, visibility flags, playing/seeking/stale/disabled guards, JSON export');
+`;
+runInNewContext(source.replaceAll('export ', '') + checks, {assert, console});

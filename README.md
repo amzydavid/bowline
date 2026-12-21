@@ -1,0 +1,67 @@
+# Bowline
+
+A small, browser-only video viewer with MediaPipe right-arm landmarks. Video and frames are never uploaded. Clip descriptions are saved in browser storage; selected landmark samples can be exported locally as JSON. Network requests download the tracking library and model, so tracking initially requires internet access. Videos are not mirrored; right means the player's anatomical right.
+
+Bowline aims to analyze violin technique and bow–string contact through video playback. The current working layer tracks the arm. Bow/instrument landmarks, contact estimation, and teacher-reviewed technique feedback are future layers described in `docs/technical-background.md`.
+
+The interface uses a black theme with floating musical notes and a continuously scrolling SVG score based on the supplied arpeggio image. Two repeated score tiles form a seamless 85 BPM loop, preserving the opening rest and 32 quarter-note placements in 4/4. This is a silent visual animation. There are no decorative animation pause buttons; reduced-motion preferences stop the animation automatically. The cropped reference has no clef/key signature, so the code reproduces staff positions without assigning pitch names. VioDat access status and a prepared request are documented in `docs/viodat-access.md`; no dataset evaluation has run yet.
+
+## Open it
+
+In Terminal, from this folder:
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open http://127.0.0.1:8000 in a current Chrome browser. Keep Terminal running; Ctrl+C stops the server. No Node or package installation is needed. Opening index.html directly is not supported because this app uses JavaScript modules.
+
+For a fresh checkout, restore the two licensed demonstration videos with `python3 scripts/download-demos.py` before starting the server. The current local workspace already contains them. Personal videos and dataset files remain excluded from Git.
+
+## Try it in small steps
+
+### Built-in tracked demos
+
+Both cards under “See tracking in action” automatically start actual muted, looping CC BY 3.0 video after the shared tracking model is ready. Their canvases show live predictions. Native video controls remain available if autoplay is blocked. The inspection buttons load a selected clip into the larger looping player below. The fiddle example is the clearer initial example; the concert recording illustrates how visibility can fail. Source, author, license links, and modifications are shown on the page and recorded in `media/ATTRIBUTION.md`. These are openly licensed recordings, not copyright-free recordings or labeled scale exercises.
+
+The measurements panel shows right-arm points above the visibility threshold, the projected elbow angle, and normalized wrist position. The angle uses original image dimensions to account for aspect ratio. Measurements clear on seeking and are withheld where required points are uncertain. They are for observing movement and comparing selected moments; they do not establish correct technique, pressure, sound quality, or anatomical 3D angles. Visual review found that the concert close-up at 10 seconds crops the elbow out, yet the model returns high-visibility misplaced joints. That clip is explicitly labeled as a tracking failure example. Model visibility is not an accuracy score.
+
+`inline-demos.js` connects each looping card video to its own `VideoOverlay`. `pose-model.js` shares one model download and detector across the cards and inspection player. `demo-clips.js` loads an inspection demo as a local File and sends it through the same change event as the file picker, so video loading, pose capture, and cleanup share one path. `arm-metrics.js` turns predicted coordinates into the displayed image measurements. Videos stay local after loading; they are never uploaded for tracking. Binary videos are ignored by Git, so another checkout needs the two local media files from the credited sources.
+
+Browser integration checks are at http://127.0.0.1:8000/tests/demo-browser.html. They run both actual clips through the model, exercise pause/forward and backward seek, verify canvas/video rectangles at wide and narrow widths, check rendered overlay pixels and marker hiding, and capture a pose. A passing result checks synchronization and functionality; it does not certify joint-location accuracy against ground truth.
+
+1. Choose a short MP4 or WebM. Look for the video and its duration. Press Play, Pause, then drag the timeline; the picture should change even while paused.
+2. Enable arm tracking and wait for the model download. Look for labeled shoulder, elbow, and wrist markers. Keep one player in view, with the right arm unobstructed. Hidden or uncertain joints are intentionally omitted.
+3. Pause on a clear frame, seek forward, then backward. Look for markers on the newly selected frame, not the previous pose. Resize the window from wide to narrow: each marker should remain over the same joint. Toggle Show markers to compare.
+
+## The connection file, in five sentences
+
+`video-overlay.js` connects the video element to the transparent canvas above it.
+It gives each displayed video frame to MediaPipe and selects landmarks 12, 14, and 16 for the right shoulder, elbow, and wrist.
+It converts the normalized landmark coordinates to pixels using the video's original dimensions.
+The video and canvas share the same rectangle, so resizing scales them together.
+Pause and seek events refresh the detection, while seeking clears old markers and image mode allows backward seeks.
+
+`MARKER_COLOR` in `video-overlay.js` controls the dots and lines. The button IDs in `index.html` connect visible controls to event listeners in JavaScript; their visible text can change without changing those connections.
+
+## Tests and limits
+
+### Paused pose samples
+
+Load a video, enable tracking, pause, and choose “Capture arm position.” Seek to other moments to collect more samples, then “Export poses (.json).” Each sample contains the playback timestamp and normalized image x/y predictions for the anatomical right shoulder, elbow, and wrist, plus visibility estimates and threshold flags. Samples are unreviewed model predictions, not ground truth. The export includes video metadata and model version, but no frames or video bytes.
+
+Samples are held only in memory: export before refreshing or choosing another video. A new selection starts a new sample set to avoid mixing sources. These manual samples are not continuous motion recordings and are not yet linked to catalogue record IDs. The pose export has its own source metadata. Run `node tests/pose-samples.test.mjs` to check coordinate snapshots, joint mapping, visibility, frame-state guards, and serialization.
+
+### Clip catalogue
+
+Use “Describe a clip” to save a title, exercise, source, creator, usage terms, camera view, and notes. A video file is optional. When a playable file is selected, its filename, duration, and dimensions are included as metadata; video bytes are never stored in the catalogue. The existing localStorage key `violin-motion-lab.catalogue.v1` is retained so renaming the app does not lose saved records. Clearing browser data removes them, and another browser or localhost port has separate storage. JSON downloads now use `bowline-catalogue.json` and `bowline-poses.json`. Importing backups is not implemented yet. If storage fails, the page reports that new records are temporary and can still be exported.
+
+Try saving a reference, refresh to check it remains, then export and open the JSON in a text editor. Records start as unreviewed and do not contain joint predictions or VioDat data. Dataset access and model training are separate future steps.
+
+`clip-catalogue.js` turns form values into an object with `createRecord`, stores JSON with `localStorage.setItem`, and builds a downloadable JSON Blob. `node tests/catalogue.test.mjs` checks required fields, unique IDs, optional metadata, fallback categories, and JSON round trips.
+
+`tests/overlay.test.mjs` checks the actual overlay class with a simulated video, canvas, and detector: pause, forward/backward seek, resize coordinate mapping, playback callbacks, hidden markers, absent poses, and replacement video cleanup. If Node is installed, run `node tests/overlay.test.mjs`. These are logic tests, not proof of real-video detection accuracy or browser rendering alignment; follow the manual checks above with your own clip.
+
+Tracking runs synchronously on each presented frame and can slow playback on older devices. This first version prioritizes seek correctness over temporal smoothing. The model estimates joint locations, and occlusion by the violin or bow can reduce accuracy. It provides no technique score or medical assessment.
+
+MediaPipe reference: https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker/web_js

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Bowline demo browser checks</title>
+<style>body{font-family:monospace}iframe{display:block;width:1024px;height:900px;border:0}pre{white-space:pre-wrap}</style>
+<h1>Real-video demo checks</h1><pre id="results" data-state="running">Running…</pre>
+<iframe id="app" src="../index.html" title="App under test"></iframe>
+<script type="module">
+const out = document.getElementById('results');
+const frame = document.getElementById('app');
+const results = [];
+const snapshots = {};
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const check = (ok, message) => { if (!ok) throw new Error(message); results.push(`PASS ${message}`); };
+async function waitFor(fn, message, limit = 60000) {
+  const start = performance.now();
+  while (!fn()) { if (performance.now() - start > limit) throw new Error(typeof message === 'function' ? message() : message); await sleep(100); }
+}
+try {
+  await waitFor(() => frame.contentDocument?.querySelector('.score-flow')?.querySelectorAll('svg').length === 2, 'App modules did not initialize');
+  const doc = frame.contentDocument;
+  const video = doc.getElementById('video');
+  const canvas = doc.getElementById('overlay');
+  check(doc.title.startsWith('Bowline'), 'Bowline site name');
+  check(!doc.getElementById('motion-toggle'), 'No decorative animation pause button');
+  const flow = doc.querySelector('.score-flow');
+  check(flow && flow.querySelectorAll('svg').length === 2, 'Arpeggio has seamless repeated score tiles');
+  const beforeFlow = frame.contentWindow.getComputedStyle(flow).transform;
+  await sleep(500);
+  check(frame.contentWindow.getComputedStyle(flow).transform !== beforeFlow, 'Arpeggio flows horizontally');
+  for (const card of doc.querySelectorAll('[data-inline-demo]')) {
+    const inlineVideo = card.querySelector('video');
+    const inlineCanvas = card.querySelector('canvas');
+    await waitFor(() => !inlineVideo.paused && inlineVideo.currentTime > .2 && card.querySelector('[data-inline-status]').textContent.includes('Live tracking'), () => `Inline demo did not start: ${card.querySelector('[data-inline-status]').textContent}`);
+    check(inlineVideo.loop && inlineVideo.muted, `${card.dataset.inlineDemo}: inline video loops muted`);
+    inlineVideo.currentTime = 10;
+    await waitFor(() => !inlineVideo.seeking, 'Inline seek did not finish'); await sleep(200);
+    check(inlineCanvas.getContext('2d').getImageData(0,0,inlineCanvas.width,inlineCanvas.height).data.some((v,i) => i%4===3 && v>0), `${card.dataset.inlineDemo}: live overlay is drawn inside the playing card`);
+    const before = inlineVideo.currentTime;
+    await sleep(500);
+    check(inlineVideo.currentTime > before, `${card.dataset.inlineDemo}: inline video continues playing`);
+    inlineVideo.currentTime = inlineVideo.duration - .2;
+    await waitFor(() => inlineVideo.currentTime < 5, 'Inline demo did not restart at end', 15000);
+    check(!inlineVideo.paused, `${card.dataset.inlineDemo}: playback continues after loop`);
+    inlineVideo.currentTime = 10;
+  }
+  async function seek(time) {
+    const ready = new Promise(resolve => video.addEventListener('seeked', resolve, {once:true}));
+    video.currentTime = time;
+    await ready; await sleep(150);
+  }
+  function alignment(label) {
+    const v = video.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+    check(Math.abs(v.x-c.x)<1 && Math.abs(v.y-c.y)<1 && Math.abs(v.width-c.width)<1 && Math.abs(v.height-c.height)<1, label);
+  }
+  for (const clip of ['jig','caprice']) {
+    doc.querySelector(`[data-demo="${clip}"]`).click();
+    await waitFor(() => doc.getElementById('demo-status').textContent.includes('playing muted'), () => `${clip}: ${doc.getElementById('demo-status').textContent}; ${doc.getElementById('status').textContent}; readyState=${video.readyState}`);
+    video.pause();
+    check(video.videoWidth > 0 && video.duration > 0, `${clip}: real video decoded`);
+    check(video.loop, `${clip}: inspection player loops demo`);
+    const positions = [];
+    for (const time of [15,30,10]) {
+      await seek(time);
+      const count = Number(doc.getElementById('visible-joints').textContent.split('/')[0]);
+      positions.push({time, visible:count, elbow:doc.getElementById('elbow-angle').textContent});
+      alignment(`${clip}: overlay rectangle matches at ${time}s`);
+    }
+    results.push(`${clip} observations: ${JSON.stringify(positions)}`);
+    check(positions.some(p => p.visible > 0), `${clip}: actual model returns visible right-arm points`);
+    const alpha = canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i) => i%4===3 && v>0);
+    check(alpha, `${clip}: actual overlay pixels drawn on paused frame`);
+    const composite = document.createElement('canvas');
+    composite.width = video.videoWidth; composite.height = video.videoHeight;
+    const context = composite.getContext('2d');
+    context.drawImage(video,0,0); context.drawImage(canvas,0,0);
+    snapshots[clip] = composite.toDataURL('image/png');
+    const before = canvas.toDataURL(); await sleep(200);
+    check(canvas.toDataURL() === before, `${clip}: paused overlay remains stable`);
+    frame.style.width = '400px'; await sleep(200);
+    alignment(`${clip}: narrow layout alignment`);
+    frame.style.width = '1024px'; await sleep(200);
+    alignment(`${clip}: wide layout alignment`);
+    doc.getElementById('show').click();
+    check(!canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i) => i%4===3 && v>0), `${clip}: hide markers clears canvas`);
+    doc.getElementById('show').click();
+    doc.getElementById('save-pose').click();
+    check(doc.getElementById('pose-status').textContent.includes('1 sample saved'), `${clip}: capture paused pose`);
+  }
+  check(!doc.querySelector('.eyebrow'), 'No eyebrow headings');
+  out.dataset.state = 'passed';
+} catch(error) {
+  results.push(`FAIL ${error.message}`); out.dataset.state = 'failed';
+}
+out.textContent = results.join('\n');
+document.title = out.dataset.state.toUpperCase();
+// Optional local test collector; the normal app server need not support POST.
+if (location.port === '8001') {
+  await fetch('/__test_result', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({state:out.dataset.state, results, snapshots})});
+}
+</script></html>

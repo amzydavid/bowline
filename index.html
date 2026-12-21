@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bowline — See your bowing clearly</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="music-notes" aria-hidden="true"><span>♪</span><span>♫</span><span>♩</span><span>♬</span><span>♪</span><span>♫</span><span>♩</span><span>♬</span></div>
+  <main>
+    <header><h1>Bowline<span>.</span></h1><p>See the movement behind your sound.</p><div id="hero-score" class="hero-score" role="img" aria-label="Continuously flowing arpeggio based on the supplied score, in four-four time at quarter note equals 85."></div></header>
+    <section class="demo-library" aria-labelledby="demo-title">
+      <h2 id="demo-title">See tracking in action</h2>
+      <p>These performances play on repeat with arm tracking drawn directly over the video. Watch the markers move, then open a clip in the player below to pause, scrub, and capture a position. The model downloads once; video processing stays in your browser.</p>
+      <div class="demo-grid">
+        <article data-inline-demo="jig"><div class="inline-stage"><video muted loop playsinline controls preload="auto" src="./media/swallowtail-jig.webm" poster="./media/jig-tracking-preview.png" aria-label="Looping fiddle performance with live arm tracking"></video><canvas aria-hidden="true"></canvas></div><p data-inline-status aria-live="off">Loading live tracking…</p><h3>Swallowtail Jig</h3><p>Katy Adelson · Irish fiddle performance</p><p>Watch the shoulder act as a reference, the elbow bend, and the wrist move with the bowing hand. The line joins those three predictions on every processed frame.</p><button type="button" data-demo="jig">Inspect this performance</button><p><a href="https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm" target="_blank" rel="noopener noreferrer">Original and attribution</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p></article>
+        <article data-inline-demo="caprice"><div class="inline-stage"><video muted loop playsinline controls preload="auto" src="./media/paganini-caprice.webm" poster="./media/caprice-tracking-preview.png" aria-label="Looping concert close-up demonstrating tracking limitations"></video><canvas aria-hidden="true"></canvas></div><p data-inline-status aria-live="off">Loading live tracking…</p><h3>Paganini Caprice No. 21</h3><p>Alexandre Dubach · Concert performance<br>Recording: Friend of Alexandre</p><p>Tracking failure example: close-ups hide joints. Markers can be misplaced even when the model reports visibility; this is why predictions need review.</p><button type="button" data-demo="caprice">Inspect this close-up</button><p><a href="https://commons.wikimedia.org/wiki/File:Alexandre_Dubach_Caprice_No_21.ogv" target="_blank" rel="noopener noreferrer">Original and attribution</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p></article>
+      </div>
+      <p>Both videos are 480p CC BY 3.0 copies from Wikimedia Commons, played muted with our live overlay. Creators do not endorse Bowline. These are licensed works, not public-domain footage.</p>
+      <p id="demo-status" role="status">The demos loop above. Select a clip for closer inspection, or choose your own video below.</p>
+    </section>
+    <section class="workspace" aria-label="Video practice workspace">
+      <h2 class="player-heading">Inspect a moment</h2>
+      <div class="toolbar"><label class="button" for="upload">Choose a video</label><input id="upload" type="file" accept="video/*"><span id="filename">No video selected</span><span class="local">◉ Stays on your device</span></div>
+      <div id="stage" class="stage">
+        <div id="empty"><span class="empty-icon">▷</span><h2>A closer look at your playing</h2><p>Choose a short video to begin.<br>Keep your right shoulder, elbow, and wrist in view.</p></div>
+        <div id="frame" hidden><video id="video" playsinline preload="auto" aria-label="Your practice video"></video><canvas id="overlay" aria-hidden="true"></canvas></div>
+      </div>
+      <div class="controls"><button id="play" disabled>Play</button><span id="time">0:00 / 0:00</span><input id="seek" aria-label="Video position" type="range" min="0" max="0" step="0.001" value="0" disabled></div>
+      <div class="tracking"><button id="track" disabled>Enable arm tracking</button><label><input id="show" type="checkbox" checked> Show markers</label><span class="legend">● Shoulder · Elbow · Wrist</span></div>
+      <p id="status" role="status">Choose a video. Nothing is uploaded.</p>
+      <div class="measurements" aria-label="Live image measurements">
+        <div><span>Arm points shown</span><strong id="visible-joints">0 / 3</strong><p>Points passing the model’s visibility threshold; this is not an accuracy score.</p></div>
+        <div><span>Elbow angle in the image</span><strong id="elbow-angle">—</strong><p>Estimated bend between upper arm and forearm.</p></div>
+        <div><span>Wrist position (x, y)</span><strong id="wrist-position">—</strong><p>Percent across and down the video image.</p></div>
+      </div>
+      <div class="samples">
+        <h2>Save a pose sample</h2>
+        <p>Pause on a clear frame with tracking enabled, then save its three arm predictions. Samples stay in this tab until exported; choosing another video starts a new set.</p>
+        <button id="save-pose" type="button" disabled>Capture arm position</button>
+        <button id="export-poses" type="button" disabled>Export poses (.json)</button>
+        <p id="pose-status" role="status">No samples saved. Export before refreshing or changing videos.</p>
+      </div>
+    </section>
+    <section class="technical-background" aria-labelledby="technique-title">
+      <h2 id="technique-title">Why track a bow stroke?</h2>
+      <p>A bow stroke brings together arm movement, bow direction, and where the bow meets the string. Bowline’s goal is to make those relationships visible during playback so you can inspect a moment, compare repetitions, and discuss technique with a teacher.</p>
+      <div class="steps">
+        <article><h3>Shoulder: follow the upper arm</h3><p>The shoulder is a reference for the elbow’s position. Tracking the two together helps you observe how the upper arm moves through a stroke or string change.</p></article>
+        <article><h3>Elbow: inspect the bend</h3><p>Lines from shoulder to elbow and elbow to wrist form the displayed angle. Compare it at selected moments to see how the projected arm shape changes; camera perspective affects the number.</p></article>
+        <article><h3>Wrist: follow the bowing hand</h3><p>The wrist point helps you follow where the hand travels. Saving timestamped positions lets you compare passages without relying only on memory.</p></article>
+      </div>
+      <h2>From arm motion to bow–string contact</h2>
+      <p>The current live overlay uses MediaPipe’s pretrained body model for shoulder, elbow, and wrist estimates. It does not detect the bow, bridge, strings, or their contact point. Those arm markers alone cannot establish correct bowing technique.</p>
+      <div class="analysis-plan">
+        <article><h3>What we need to detect next</h3><p>Bow endpoints or bow-hair line, the bridge, and the visible string region. Separate instrument landmarks will let us estimate bow direction and an apparent bow–string intersection in the camera image.</p></article>
+        <article><h3>What contact analysis would show</h3><p>A proposed contact marker would help follow the sounding point between bridge and fingerboard, while a bow-to-bridge angle would help inspect alignment. This requires suitable camera framing, checked reference points, and validation; it is not implemented yet.</p></article>
+        <article><h3>How technique feedback becomes useful</h3><p>Compare reviewed examples of a named exercise and bowing intention, with teacher-provided labels. Different strokes need different movements, so an angle or contact position by itself will not be labeled universally correct or incorrect.</p></article>
+      </div>
+      <p class="tracking-limit">Video geometry can help describe visible movement. Bow pressure, contact force, muscle tension, and tone quality are not measured by the current system. Cropped or hidden joints can produce missing or misplaced markers—even when the model reports high visibility.</p>
+    </section>
+    <section class="catalogue" aria-labelledby="catalogue-title">
+      <h2 id="catalogue-title">Describe a clip</h2>
+      <p>Save a reference before or after choosing a video. Records stay in this browser; export a backup to keep them.</p>
+      <form id="clip-form">
+        <label>Clip title<input name="title" required maxlength="160" placeholder="D major — slow separate bows"></label>
+        <label>Exercise<select name="exercise"><option value="open-strings">Open strings</option><option value="scale-one-octave">One-octave scale</option><option value="scale-multiple-octaves">Multi-octave scale</option><option value="octave-double-stops">Octave double stops</option><option value="other">Other</option></select></label>
+        <label>Source or dataset<input name="source" required maxlength="500" placeholder="Own recording, NCSSM video URL, or VioDat clip ID"></label>
+        <label>Creator / attribution<input name="creator" maxlength="200" placeholder="Performer or publishing organisation"></label>
+        <label>Usage terms<input name="license" required maxlength="300" placeholder="Unknown — needs checking"></label>
+        <label>Camera view<select name="camera"><option value="unknown">Not checked</option><option value="front">Front</option><option value="angled">Angled</option><option value="side">Side</option></select></label>
+        <label class="wide">Notes<textarea name="notes" maxlength="2000" rows="2" placeholder="For example: wrist sometimes leaves the frame"></textarea></label>
+        <div class="wide catalogue-actions"><button type="submit">Save clip record</button><button id="export-records" type="button" disabled>Export records (.json)</button></div>
+      </form>
+      <p id="catalogue-status" role="status">No records yet.</p>
+      <ul id="clip-list" aria-label="Saved clip records"></ul>
+      <p class="hint">These records describe sources. Saving a record does not download a video, grant reuse permission, or train the model.</p>
+    </section>
+    <footer>Building toward video-based technique and bow–string contact analysis. <span>Video stays local. Tracking downloads a model once enabled.</span></footer>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
