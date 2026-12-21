@@ -1,0 +1,35 @@
+# Local operating-system and editor files
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Secrets and local environment settings
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated output
+node_modules/
+dist/
+coverage/
+__pycache__/
+*.pyc
+
+# Keep personal videos, restricted datasets, and exported samples local
+data/
+datasets/
+exports/
+*.mp4
+*.mov
+*.webm
+*.avi
+*.mkv
+*.npz
+*.npy
+violin-motion-lab-catalogue*.json
+violin-motion-lab-poses*.json
+
+bowline-catalogue*.json
+bowline-poses*.json
+media/*.download
