@@ -18,9 +18,16 @@ export function setupInlineDemos() {
     return {video,canvas,message,overlay};
   });
   players.forEach(async player => {
+    let objectURL;
     try {
       player.message.textContent = 'Loading the arm-tracking model…';
-      const detector = await getPoseDetector();
+      // Fetch once into a local blob: seeks then work even on simple local
+      // servers that do not implement HTTP byte-range video requests.
+      const [detector,response] = await Promise.all([getPoseDetector(),fetch(player.video.dataset.source)]);
+      if (!response.ok) throw new Error('Video unavailable');
+      objectURL = URL.createObjectURL(await response.blob());
+      player.video.src = objectURL;
+      window.addEventListener('pagehide',() => URL.revokeObjectURL(objectURL),{once:true});
       const ready = () => {
         if (player.video.error) return Promise.reject(new Error('Video unavailable'));
         if (player.video.readyState >= 2) return Promise.resolve();
@@ -37,6 +44,7 @@ export function setupInlineDemos() {
       try { await player.video.play(); }
       catch { player.message.textContent = 'Tracking ready. Use the video’s Play control to start.'; }
     } catch {
+      if (objectURL) URL.revokeObjectURL(objectURL);
       player.message.textContent = 'Tracking unavailable. Check your connection, then refresh. Video controls remain available.';
     }
   });

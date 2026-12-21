@@ -2,12 +2,13 @@
 from pathlib import Path
 import shutil
 import urllib.request
+import runpy
 
 root = Path(__file__).resolve().parents[1] / 'media'
 root.mkdir(exist_ok=True)
 clips = {
     'swallowtail-jig.webm': 'https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Swallowtail_Jig_-_Irish_Fiddle_Tune%21.webm/Swallowtail_Jig_-_Irish_Fiddle_Tune%21.webm.480p.vp9.webm',
-    'paganini-caprice.webm': 'https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9b/Alexandre_Dubach_Caprice_No_21.ogv/Alexandre_Dubach_Caprice_No_21.ogv.480p.vp9.webm',
+    'stroh-violin.webm': 'https://upload.wikimedia.org/wikipedia/commons/4/4c/Stroh_violin_-_St_Cecilia%27s_Hall.webm',
 }
 for filename, url in clips.items():
     target = root / filename
@@ -26,4 +27,10 @@ for filename, url in clips.items():
             raise RuntimeError(f'{filename} is not a WebM container; original file was not replaced.')
     temporary.replace(target)
     print(f'Downloaded: {filename}')
+if not (root / 'stroh-performance.mp4').exists():
+    try:
+        import av
+    except ImportError:
+        raise SystemExit('Source videos downloaded. Install the optional preparation tool with python3 -m pip install av, then rerun this script.')
+    runpy.run_path(str(root.parent / 'scripts' / 'prepare-stroh-demo.py'), run_name='__main__')
 print('See media/ATTRIBUTION.md for creators, licenses, and modifications.')

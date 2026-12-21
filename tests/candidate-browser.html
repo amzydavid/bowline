@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Replacement video review</title>
+<video id="video" preload="auto" muted playsinline></video>
+<canvas id="overlay"></canvas><pre id="results">Checking…</pre>
+<script type="module">
+import {getPoseDetector} from '../pose-model.js';
+import {VideoOverlay} from '../video-overlay.js';
+import {armMetrics} from '../arm-metrics.js';
+const video = document.getElementById('video'), canvas = document.getElementById('overlay');
+const snapshots = {}, results = [];
+try {
+  const response = await fetch('../media/stroh-performance.mp4');
+  video.src = URL.createObjectURL(await response.blob());
+  if (video.readyState < 2) await new Promise((resolve,reject) => {video.addEventListener('loadeddata',resolve,{once:true});video.addEventListener('error',reject,{once:true});});
+  const overlay = new VideoOverlay(video,canvas);
+  overlay.setDetector(await getPoseDetector());
+  await video.play();
+  await new Promise(resolve => setTimeout(resolve,200));
+  video.pause();
+  for (const time of [5,10,15,20,25,30,35,40,45,50,55,60]) {
+    const ready = new Promise(resolve => video.addEventListener('seeked',resolve,{once:true}));
+    video.currentTime = time; await ready;
+    await new Promise(resolve => setTimeout(resolve,200));
+    overlay.update();
+    const metrics = armMetrics(overlay.points,video.videoWidth,video.videoHeight);
+    results.push({time,points:metrics.visibleCount,angle:metrics.elbowAngle});
+    if ([10,30,60].includes(time)) {
+      const preview = document.createElement('canvas');preview.width=640;preview.height=360;
+      const ctx=preview.getContext('2d');ctx.drawImage(video,0,0,640,360);ctx.drawImage(canvas,0,0,640,360);
+      snapshots[`stroh${time}`] = preview.toDataURL('image/png');
+    }
+  }
+} catch(error) {results.push({error:String(error)});}
+document.getElementById('results').textContent=JSON.stringify(results);
+if (location.port === '8001') await fetch('/__test_result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state:'review',results,snapshots})});
+</script></html>

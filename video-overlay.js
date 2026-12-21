@@ -22,14 +22,16 @@ export class VideoOverlay {
     this.resize.observe(video);
     this.tick();
   }
-  tick() {
+  tick(now, metadata) {
     // Presented-frame callbacks also run after a paused seek.
     if (this.video.requestVideoFrameCallback) {
       this.callback = this.video.requestVideoFrameCallback(this.tick);
     } else {
       this.callback = requestAnimationFrame(this.tick);
     }
-    if (!this.video.seeking && this.video.currentTime !== this.lastTime) this.update();
+    // A presented frame can arrive after seeked has already fired. Always
+    // inspect that frame, even if its playback time was just processed.
+    if (!this.video.seeking && (metadata || this.video.currentTime !== this.lastTime)) this.update();
   }
   setDetector(detector) { this.detector = detector; this.update(); }
   reset() { this.lastTime = null; this.clear(); }

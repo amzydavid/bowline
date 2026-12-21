@@ -1,5 +1,15 @@
 # Verification
 
+## Clearer second demonstration
+
+Replaced the cropped concert recording with a continuous seated performance excerpt by Luisa Brown from St Cecilia’s Hall. The excerpt covers source timestamps 100–165 seconds, retaining 1280 × 720 resolution and using silent H.264 MP4 for compatibility. Full framing was visually checked at source timestamps 100, 110, 120, 130, 140, 150, 155, and 160 seconds before selecting it.
+
+Actual MediaPipe review at 12 excerpt timestamps (5 through 60 seconds, every 5 seconds) returned all three right-arm points above the visibility threshold, with changing estimated angles. Rendered tracked frames at 10, 30, and 60 seconds were visually reviewed; raw observations are in `replacement-video-review.json`. These are sampled predictions, not a guarantee of accuracy on every frame.
+
+The end-to-end browser suite passed again for both inline videos and the inspection player: live overlay pixels, advancing playback, looping, pause, forward/backward seek, wide/narrow alignment, hidden-marker clearing, and pose capture. Results are in `demo-browser-results.json`.
+
+During review, HTTP media seeks on the simple local server could expose stale frames because it lacks byte-range support. Inline demos now fetch into local blob URLs, matching the inspection player. The overlay also rechecks every newly presented frame even if `seeked` already processed the same playback timestamp; a regression assertion covers that case. No video is sent to an inference service.
+
 ## Bowline continuous demos and technical background
 
 Actual-model real-time Chrome checks passed for both inline videos automatically playing muted with nonempty live canvas overlays, continuing to advance, restarting after reaching the end, and retaining playback after looping. The larger inspection player also loops selected demos. The same run passed the existing paused overlay, forward/backward seek, resize, marker visibility, and capture checks.

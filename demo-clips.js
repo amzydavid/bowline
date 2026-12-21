@@ -2,9 +2,9 @@ export const DEMO_CLIPS = [
   {id:'jig', title:'Swallowtail Jig', creator:'Katy Adelson', filename:'swallowtail-jig.webm',
     path:'./media/swallowtail-jig.webm',
     source:'https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm'},
-  {id:'caprice', title:'Paganini Caprice No. 21', creator:'Friend of Alexandre; performer Alexandre Dubach', filename:'paganini-caprice.webm',
-    path:'./media/paganini-caprice.webm',
-    source:'https://commons.wikimedia.org/wiki/File:Alexandre_Dubach_Caprice_No_21.ogv'},
+  {id:'stroh', title:'Stroh violin at St Cecilia’s Hall', creator:'St Cecilia’s Hall; performer Luisa Brown', filename:'stroh-performance.mp4', type:'video/mp4',
+    path:'./media/stroh-performance.mp4',
+    source:"https://commons.wikimedia.org/wiki/File:Stroh_violin_-_St_Cecilia%27s_Hall.webm"},
 ];
 
 export function setupDemoClips(loadFile, enableTracking, video) {
@@ -28,7 +28,7 @@ export function setupDemoClips(loadFile, enableTracking, video) {
         const failed = () => { cleanup(); reject(new Error('This browser could not decode the demo video. Try Chrome.')); };
         video.addEventListener('loadeddata', loaded); video.addEventListener('error', failed);
       });
-      loadFile(new File([blob], clip.filename, {type:'video/webm'}));
+      loadFile(new File([blob], clip.filename, {type:clip.type || 'video/webm'}));
       version = sourceVersion;
       await ready;
       if (version !== sourceVersion) return;

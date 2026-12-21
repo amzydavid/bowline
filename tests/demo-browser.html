@@ -51,7 +51,7 @@ try {
     const v = video.getBoundingClientRect(), c = canvas.getBoundingClientRect();
     check(Math.abs(v.x-c.x)<1 && Math.abs(v.y-c.y)<1 && Math.abs(v.width-c.width)<1 && Math.abs(v.height-c.height)<1, label);
   }
-  for (const clip of ['jig','caprice']) {
+  for (const clip of ['jig','stroh']) {
     doc.querySelector(`[data-demo="${clip}"]`).click();
     await waitFor(() => doc.getElementById('demo-status').textContent.includes('playing muted'), () => `${clip}: ${doc.getElementById('demo-status').textContent}; ${doc.getElementById('status').textContent}; readyState=${video.readyState}`);
     video.pause();
