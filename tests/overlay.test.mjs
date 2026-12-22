@@ -1,7 +1,9 @@
 // Run with: node tests/overlay.test.mjs (no packages required).
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const source = await readFile(new URL('../video-overlay.js', import.meta.url), 'utf8');
+const quality = await readFile(new URL('../pose-quality.js', import.meta.url), 'utf8');
+const overlayModule = await readFile(new URL('../video-overlay.js', import.meta.url), 'utf8');
+const source = quality + overlayModule.replace(/^import .*;$/gm, '');
 const { VideoOverlay } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 let onResize;
 globalThis.ResizeObserver = class { constructor(fn) { onResize = fn; } observe() {} };

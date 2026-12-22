@@ -85,6 +85,21 @@ try {
     doc.getElementById('show').click();
     doc.getElementById('save-pose').click();
     check(doc.getElementById('pose-status').textContent.includes('1 sample saved'), `${clip}: capture paused pose`);
+    // Exercise export serialization without writing a test download to disk.
+    const originalURL=frame.contentWindow.URL.createObjectURL;
+    const originalClick=frame.contentWindow.HTMLAnchorElement.prototype.click;
+    let exported;
+    try {
+      frame.contentWindow.URL.createObjectURL=function(blob) { if(blob.type==='application/json') exported=blob;return originalURL.call(this,blob); };
+      frame.contentWindow.HTMLAnchorElement.prototype.click=function() { if(!this.download)return originalClick.call(this); };
+      doc.getElementById('export-poses').click();
+    } finally {
+      frame.contentWindow.URL.createObjectURL=originalURL;
+      frame.contentWindow.HTMLAnchorElement.prototype.click=originalClick;
+    }
+    const poseData=JSON.parse(await exported.text());
+    check(poseData.model.name==='pose_landmarker_full' && poseData.samples[0].model.name==='pose_landmarker_full', `${clip}: captured/exported pose identifies the actual Full model`);
+    check(poseData.qualityPolicy.minVisibility===.65, `${clip}: exported pose includes confidence policy`);
   }
   check(!doc.querySelector('.eyebrow'), 'No eyebrow headings');
   out.dataset.state = 'passed';

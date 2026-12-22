@@ -76,7 +76,7 @@ let trackingLoad;
 async function enableTracking() {
   if (trackingLoad) return trackingLoad;
   trackingLoad = (async () => {
-    $('track').disabled = true; status('Downloading pose model… Your video stays in this browser.');
+    $('track').disabled = true; status('Loading the Full AI pose model… Your video stays in this browser.');
     try {
       if (!detector) {
         detector = await getPoseDetector();

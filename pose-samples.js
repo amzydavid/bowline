@@ -1,3 +1,6 @@
+import {poseModelInfo} from './pose-config.js';
+import {POSE_QUALITY} from './pose-quality.js';
+
 // Predictions are samples to review, not verified body-position labels.
 export function createPoseSample(video, overlay) {
   if (!video.paused || video.seeking || video.readyState < 2 || video.error) {
@@ -15,16 +18,19 @@ export function createPoseSample(video, overlay) {
     joints[names[i]] = point && Number.isFinite(point.x) && Number.isFinite(point.y)
       ? {landmarkIndex:index, x:point.x, y:point.y,
         visibility:Number.isFinite(point.visibility) ? point.visibility : null,
+        presence:Number.isFinite(point.presence) ? point.presence : null,
         passesOverlayThreshold:overlay.reliable(point)}
       : null;
   });
-  return {timestampSeconds:video.currentTime, reviewStatus:'unreviewed', joints};
+  return {timestampSeconds:video.currentTime, reviewStatus:'unreviewed',
+    model:overlay.detector.bowlineModelInfo || poseModelInfo(), joints};
 }
 
 export function serializePoseSamples(source, samples) {
+  const model = samples[0]?.model || poseModelInfo();
+  const sameModel = samples.every(sample => JSON.stringify(sample.model || poseModelInfo()) === JSON.stringify(model));
   return JSON.stringify({schemaVersion:1, exportedAt:new Date().toISOString(),
-    source, model:{library:'@mediapipe/tasks-vision', version:'0.10.21',
-      name:'pose_landmarker_lite', modelVersion:'float16/1', runningMode:'IMAGE'},
+    source, model:sameModel ? model : null, qualityPolicy:POSE_QUALITY,
     coordinates:'normalized image x/y; origin top-left; x right, y down; not mirrored',
     sampling:'manually selected paused frames; not a continuous motion recording',
     samples}, null, 2);

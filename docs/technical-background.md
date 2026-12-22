@@ -4,11 +4,13 @@ Bowline aims to analyze violin technique and bow–string contact through video 
 
 ## Working now: arm tracking
 
-Video frame → MediaPipe Pose Landmarker Lite → right shoulder/elbow/wrist predictions → aligned canvas overlay → projected elbow angle and wrist position.
+Video frame → MediaPipe Pose Landmarker Full → right shoulder/elbow/wrist predictions → aligned canvas overlay → projected elbow angle and wrist position.
 
-The looping demo cards and inspection player share one IMAGE-mode detector. Each overlay analyzes its own video's frames independently, so loops and backward seeks do not carry a previous video's timestamp history into inference. The canvas uses the video's intrinsic dimensions and follows its display rectangle. Each clip's rights holder and reuse license are credited.
+The looping demo cards and inspection player share one IMAGE-mode Full detector. The earlier Lite model remains available only to a comparison harness. A shared quality gate withholds points with missing/low visibility, low presence when supplied, or coordinates outside the image. The same gate drives markers, angles, wrist position, and saved sample flags. This policy is conservative filtering, not evidence of ground-truth accuracy. Each overlay analyzes its own video's frames independently, so loops and backward seeks do not carry a previous video's timestamp history into inference. The canvas uses the video's intrinsic dimensions and follows its display rectangle. Each clip's rights holder and reuse license are credited.
 
 These measurements describe image geometry. They help observe upper-arm movement, elbow bending, hand travel, repeated bow strokes, and visible changes during string crossings. They do not establish that a movement is correct for a particular exercise. Model visibility values are not proof of localization accuracy.
+
+The Full/Lite comparison uses the same decoded frames, not frames sampled at different playback times. Its initial 14-frame run found 42/42 usable right-arm points for Full versus 39/42 for Lite under the same confidence policy. This informs model selection but does not establish spatial accuracy without labeled reference locations. No LLM is used to fabricate or correct joint coordinates.
 
 ## Next: bow and instrument tracking
 

@@ -1,7 +1,9 @@
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
-const source = await readFile(new URL('../arm-metrics.js', import.meta.url), 'utf8');
+const quality = await readFile(new URL('../pose-quality.js', import.meta.url), 'utf8');
+const metrics = await readFile(new URL('../arm-metrics.js', import.meta.url), 'utf8');
+const source = quality + metrics.replace(/^import .*;$/gm, '');
 const checks = `
 const points = [];
 points[12] = {x:.5,y:.1,visibility:1};

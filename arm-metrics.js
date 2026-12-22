@@ -1,6 +1,8 @@
+import {pointIsUsable} from './pose-quality.js';
+
 // Measurements are in the camera image, not anatomical 3D measurements.
 export function armMetrics(points, width, height) {
-  const reliable = p => p && (p.visibility ?? 1) >= 0.5 && Number.isFinite(p.x) && Number.isFinite(p.y);
+  const reliable = pointIsUsable;
   const arm = [12, 14, 16].map(i => points?.[i]);
   const visibleCount = arm.filter(reliable).length;
   let elbowAngle = null;

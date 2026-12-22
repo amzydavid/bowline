@@ -1,15 +1,21 @@
-// All players share one model download and one IMAGE-mode detector.
-let pending;
-export function getPoseDetector() {
-  if (!pending) {
-    pending = (async () => {
+import {DEFAULT_POSE_MODEL, poseModelInfo} from './pose-config.js';
+// Production players share the Full model. Lite remains available to the
+// comparison harness so we can measure tradeoffs instead of assuming gains.
+const pending = new Map();
+export function getPoseDetector(variant = DEFAULT_POSE_MODEL) {
+  const info = poseModelInfo(variant);
+  if (!pending.has(variant)) {
+    const loading = (async () => {
       const {FilesetResolver, PoseLandmarker} = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs');
       const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm');
-      return PoseLandmarker.createFromOptions(vision, {
-        baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},
+      const detector = await PoseLandmarker.createFromOptions(vision, {
+        baseOptions:{modelAssetPath:`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${variant}/float16/1/pose_landmarker_${variant}.task`},
         runningMode:'IMAGE', numPoses:1,
       });
-    })().catch(error => { pending = null; throw error; });
+      detector.bowlineModelInfo = Object.freeze(info);
+      return detector;
+    })().catch(error => { pending.delete(variant); throw error; });
+    pending.set(variant,loading);
   }
-  return pending;
+  return pending.get(variant);
 }

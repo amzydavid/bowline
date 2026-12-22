@@ -20,7 +20,7 @@ export function setupInlineDemos() {
   players.forEach(async player => {
     let objectURL;
     try {
-      player.message.textContent = 'Loading the arm-tracking model…';
+      player.message.textContent = 'Loading the Full AI pose model…';
       // Fetch once into a local blob: seeks then work even on simple local
       // servers that do not implement HTTP byte-range video requests.
       const [detector,response] = await Promise.all([getPoseDetector(),fetch(player.video.dataset.source)]);

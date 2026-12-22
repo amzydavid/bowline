@@ -1,3 +1,5 @@
+import {pointIsUsable} from './pose-quality.js';
+
 // MediaPipe's anatomical right shoulder, elbow and wrist (not screen-right).
 export const RIGHT_ARM = [12, 14, 16];
 export const MARKER_COLOR = '#d5ec8b'; // Try changing this color yourself.
@@ -47,7 +49,7 @@ export class VideoOverlay {
       this.points = result.landmarks?.[0] ?? null;
       this.draw();
       const count = RIGHT_ARM.filter(i => this.reliable(this.points?.[i])).length;
-      this.report(count === 3 ? 'Tracking your right arm.' : `Right arm: ${count}/3 points visible. Try a clearer view.`);
+      this.report(count === 3 ? 'Tracking your right arm. Review the AI-estimated markers.' : `Showing ${count}/3 arm points. Uncertain estimates withheld; try a clearer view.`);
     } catch (error) {
       this.clear();
       this.report('Tracking failed. Disable and re-enable tracking to retry.');
@@ -55,7 +57,7 @@ export class VideoOverlay {
       this.detector = null;
     }
   }
-  reliable(p) { return p && (p.visibility ?? 1) >= 0.5 && Number.isFinite(p.x) && Number.isFinite(p.y); }
+  reliable(p) { return pointIsUsable(p); }
   draw() {
     const {canvas, video} = this;
     // Canvas and video share an exact rectangle with no cropping or letterboxing.

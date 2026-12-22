@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Bowline pose-model comparison</title>
+<video id="video" muted playsinline preload="auto"></video><canvas id="overlay"></canvas><pre id="results">Comparing…</pre>
+<script type="module">
+import {getPoseDetector} from '../pose-model.js';
+import {VideoOverlay} from '../video-overlay.js';
+import {pointIsUsable,POSE_QUALITY} from '../pose-quality.js';
+import {poseModelInfo} from '../pose-config.js';
+const video=document.getElementById('video'),canvas=document.getElementById('overlay');
+const results=[],snapshots={};
+let state='passed';
+try {
+  const models={lite:await getPoseDetector('lite'),full:await getPoseDetector('full')};
+  const overlay=new VideoOverlay(video,canvas);
+  for(const clip of [{id:'jig',path:'../media/jig-performance.mp4'},{id:'stroh',path:'../media/stroh-performance.mp4'}]) {
+    const response=await fetch(clip.path);
+    const url=URL.createObjectURL(await response.blob());
+    const loaded=new Promise(resolve=>video.addEventListener('loadeddata',resolve,{once:true}));video.src=url;await loaded;
+    await video.play();await new Promise(resolve=>setTimeout(resolve,200));video.pause();
+    for(const time of [5,10,20,30,40,50,60]) {
+      const seeked=new Promise(resolve=>video.addEventListener('seeked',resolve,{once:true}));video.currentTime=time;await seeked;
+      await new Promise(resolve=>setTimeout(resolve,150));
+      const frame=document.createElement('canvas');frame.width=video.videoWidth;frame.height=video.videoHeight;
+      frame.getContext('2d').drawImage(video,0,0);
+      const row={clip:clip.id,timeSeconds:time,models:{}};
+      for(const [name,model] of Object.entries(models)) {
+        const start=performance.now(),detected=model.detect(frame),milliseconds=performance.now()-start;
+        const points=[12,14,16].map(index=>({index,...detected.landmarks?.[0]?.[index]}));
+        row.models[name]={milliseconds,usablePoints:points.filter(pointIsUsable).length,points};
+      }
+      results.push(row);
+      if(time===10) {
+        overlay.setDetector(models.full);
+        const preview=document.createElement('canvas');preview.width=854;preview.height=480;
+        const ctx=preview.getContext('2d');ctx.drawImage(video,0,0,854,480);ctx.drawImage(canvas,0,0,854,480);
+        snapshots[clip.id]=preview.toDataURL('image/png');
+      }
+    }
+    URL.revokeObjectURL(url);
+  }
+} catch(error) {state='failed';results.push({error:String(error)});}
+const summaries={};
+for(const name of ['lite','full']) {
+  const rows=results.filter(row=>row.models?.[name]);
+  const timings=rows.map(row=>row.models[name].milliseconds).sort((a,b)=>a-b);
+  summaries[name]={sampledFrames:rows.length,usablePoints:rows.reduce((total,row)=>total+row.models[name].usablePoints,0),possiblePoints:rows.length*3,medianMilliseconds:timings[Math.floor(timings.length/2)]};
+}
+const report={state,note:'Same decoded frames, shared confidence gate. Coverage and runtime are not ground-truth localization accuracy.',qualityPolicy:POSE_QUALITY,modelInfo:{lite:poseModelInfo('lite'),full:poseModelInfo('full')},summaries,results};
+document.getElementById('results').textContent=JSON.stringify(report,null,2);
+if(location.port==='8001')await fetch('/__test_result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...report,snapshots})});
+</script></html>

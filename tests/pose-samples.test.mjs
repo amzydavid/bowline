@@ -1,10 +1,13 @@
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
-const source = await readFile(new URL('../pose-samples.js', import.meta.url), 'utf8');
+const config = await readFile(new URL('../pose-config.js', import.meta.url), 'utf8');
+const quality = await readFile(new URL('../pose-quality.js', import.meta.url), 'utf8');
+const samples = await readFile(new URL('../pose-samples.js', import.meta.url), 'utf8');
+const source = config + quality + samples.replace(/^import .*;$/gm, '');
 const checks = `
 const video = {paused:true, seeking:false, readyState:2, currentTime:1.25};
-const overlay = {detector:{}, lastTime:1.25, points:Array.from({length:33}, () => ({x:.25,y:.75,visibility:.9})), reliable:p => p.visibility >= .5};
+const overlay = {detector:{}, lastTime:1.25, points:Array.from({length:33}, () => ({x:.25,y:.75,visibility:.9})), reliable:pointIsUsable};
 const sample = createPoseSample(video, overlay);
 assert.equal(sample.timestampSeconds, 1.25);
 assert.equal(sample.joints.rightShoulder.landmarkIndex, 12);
@@ -22,6 +25,12 @@ const exported = JSON.parse(serializePoseSamples({filename:'practice.mp4'}, [sam
 assert.equal(exported.samples[0].reviewStatus, 'unreviewed');
 assert.equal(exported.source.filename, 'practice.mp4');
 assert.equal(exported.model.runningMode, 'IMAGE');
+assert.equal(exported.model.name, 'pose_landmarker_full');
+assert.equal(exported.samples[0].model.name, 'pose_landmarker_full');
+assert.equal(exported.qualityPolicy.minVisibility, .65);
+const lite = {...sample,model:poseModelInfo('lite')};
+assert.equal(JSON.parse(serializePoseSamples({},[lite])).model.name, 'pose_landmarker_lite');
+assert.equal(JSON.parse(serializePoseSamples({},[sample,lite])).model, null, 'mixed models are not mislabeled as one model');
 assert.equal(Object.keys(exported.samples[0].joints).length, 3);
 console.log('PASS: joint mapping, snapshot isolation, visibility flags, playing/seeking/stale/disabled guards, JSON export');
 `;

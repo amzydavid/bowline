@@ -1,6 +1,6 @@
 # Bowline
 
-A small, browser-only video viewer with MediaPipe right-arm landmarks. Video and frames are never uploaded. Clip descriptions are saved in browser storage; selected landmark samples can be exported locally as JSON. Network requests download the tracking library and model, so tracking initially requires internet access. Videos are not mirrored; right means the player's anatomical right.
+A browser-only video viewer with MediaPipe Full AI right-arm tracking. Video and frames are never uploaded. Clip descriptions are saved in browser storage; selected landmark samples can be exported locally as JSON. Network requests download the tracking library and model, so tracking initially requires internet access. Videos are not mirrored; right means the player's anatomical right.
 
 Bowline aims to analyze violin technique and bow–string contact through video playback. The current working layer tracks the arm. Bow/instrument landmarks, contact estimation, and teacher-reviewed technique feedback are future layers described in `docs/technical-background.md`.
 
@@ -26,7 +26,7 @@ Both cards under “See tracking in action” automatically start actual muted, 
 
 The measurements panel shows right-arm points above the visibility threshold, the projected elbow angle, and normalized wrist position. The angle uses original image dimensions to account for aspect ratio. Measurements clear on seeking and are withheld where required points are uncertain. They are for observing movement and comparing selected moments; they do not establish correct technique, pressure, sound quality, or anatomical 3D angles. The former concert close-up was removed because it cropped the elbow out and produced misplaced predictions. Model visibility is not an accuracy score; even clear examples still require review.
 
-`inline-demos.js` connects each looping card video to its own `VideoOverlay`. `pose-model.js` shares one model download and detector across the cards and inspection player. `demo-clips.js` loads an inspection demo as a local File and sends it through the same change event as the file picker, so video loading, pose capture, and cleanup share one path. `arm-metrics.js` turns predicted coordinates into the displayed image measurements. Videos stay local after loading; they are never uploaded for tracking. Binary videos are ignored by Git, so another checkout needs the two local media files from the credited sources.
+`inline-demos.js` connects each looping card video to its own `VideoOverlay`. `pose-model.js` shares one Full model download and detector across the cards and inspection player. `pose-quality.js` uses one policy for markers, measurements, and sample flags: finite coordinates inside the image, visibility at least 0.65, and presence at least 0.65 when that value is supplied. Unknown visibility is not assumed to be reliable. Low-confidence points are withheld rather than filled in. `demo-clips.js` loads an inspection demo as a local File and sends it through the same change event as the file picker, so video loading, pose capture, and cleanup share one path. `arm-metrics.js` turns predicted coordinates into the displayed image measurements. Videos stay local after loading; they are never uploaded for tracking. Binary videos are ignored by Git, so another checkout needs the two local media files from the credited sources.
 
 Browser integration checks are at http://127.0.0.1:8000/tests/demo-browser.html. They run both actual clips through the model, exercise pause/forward and backward seek, verify canvas/video rectangles at wide and narrow widths, check rendered overlay pixels and marker hiding, and capture a pose. A passing result checks synchronization and functionality; it does not certify joint-location accuracy against ground truth.
 
@@ -46,9 +46,17 @@ Pause and seek events refresh the detection, while seeking clears old markers an
 
 ## Tests and limits
 
+### Local AI tracking upgrade
+
+The default is now MediaPipe Pose Landmarker Full, replacing Lite. This is pretrained on-device AI, not a newly trained violin model or a cloud LLM. No API key, paid inference request, or video upload is involved. Confidence filtering withholds uncertain measurements instead of inventing replacement coordinates. It does not measure bow/string contact or grade correct technique.
+
+`tests/model-comparison.html` compares Lite and Full on identical frozen decoded frames from both playing-only clips. The recorded 14-frame CPU run found 39/42 usable joint estimates for Lite and 42/42 for Full using the same 0.65 confidence policy, with median inference times around 36.4ms and 37.6ms respectively. See `tests/model-comparison-results.json`. These are coverage and runtime observations on a small sample, not a ground-truth accuracy benchmark. Teacher-reviewed reference labels are still needed to measure joint-location error and validate technique feedback.
+
+`pose-config.js` records the default model and provenance. `pose-quality.js` centralizes confidence and image-boundary checks; its policy is included with pose exports, and each sample identifies its actual detector. Mixed-model exports are not mislabeled as a single model. Existing video, loop, seek, resize, and capture behaviors remain covered by browser checks.
+
 ### Paused pose samples
 
-Load a video, enable tracking, pause, and choose “Capture arm position.” Seek to other moments to collect more samples, then “Export poses (.json).” Each sample contains the playback timestamp and normalized image x/y predictions for the anatomical right shoulder, elbow, and wrist, plus visibility estimates and threshold flags. Samples are unreviewed model predictions, not ground truth. The export includes video metadata and model version, but no frames or video bytes.
+Load a video, enable tracking, pause, and choose “Capture arm position.” Seek to other moments to collect more samples, then “Export poses (.json).” Each sample contains the playback timestamp and normalized image x/y predictions for the anatomical right shoulder, elbow, and wrist, plus visibility estimates and threshold flags. The export records the actual model identity on every sample and the confidence policy used. Samples are unreviewed model predictions, not ground truth. The export includes video metadata and model version, but no frames or video bytes.
 
 Samples are held only in memory: export before refreshing or choosing another video. A new selection starts a new sample set to avoid mixing sources. These manual samples are not continuous motion recordings and are not yet linked to catalogue record IDs. The pose export has its own source metadata. Run `node tests/pose-samples.test.mjs` to check coordinate snapshots, joint mapping, visibility, frame-state guards, and serialization.
 

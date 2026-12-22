@@ -1,5 +1,13 @@
 # Verification
 
+## Full on-device AI and shared confidence policy
+
+The default detector is now MediaPipe Pose Landmarker Full. A paired CPU comparison analyzed the same 14 frozen decoded frames from both playing-only clips with Lite and Full. With identical visibility/presence thresholds (0.65) and in-frame checks, Lite returned 39/42 usable right-arm points and Full 42/42. Median observed inference times were 36.4ms and 37.6ms respectively. Raw points and timings are in `model-comparison-results.json`. This measures coverage/runtime, not ground-truth localization accuracy. Full-rendered snapshots from both clips were visually reviewed.
+
+Actual browser integration passed for default Full inference, both looping inline videos, playing-only durations, inspection playback, paused stability, forward/backward seeks, narrow/wide alignment, marker hiding, capture, and export. The export check verifies both root and per-sample model identity plus confidence-policy provenance without writing a test download. Results are in `demo-browser-results.json`.
+
+Regression checks passed for overlay synchronization, shared confidence gating (including unknown visibility, optional presence, invalid/off-screen coordinates), angle calculation, catalogue, and pose exports. Mixed-model exports are not mislabeled as a single model. The Full model asset URL returned HTTP 200. No LLM service, video upload, paid inference request, fine-tuning, or VioDat training was introduced.
+
 ## Playing-only demo clips
 
 Swallowtail Jig now loads `jig-performance.mp4`: source seconds 3–77, excluding the opening fade and non-playing outro/end cards. The prepared clip is 74.007 seconds at the original 30000/1001 FPS, 854 × 480, with no audio stream. The museum demo remains its already trimmed 65-second, 1280 × 720 performance excerpt from source seconds 100–165.
