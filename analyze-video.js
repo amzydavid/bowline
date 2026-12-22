@@ -1,0 +1,80 @@
+import {getPoseDetector} from './pose-model.js';
+import {PASSAGE_POLICY,summarizePassage} from './passage-analysis.js';
+import {practiceChecks,TEACHING_SOURCES} from './technique-knowledge.js';
+
+const abortError=()=>new DOMException('Analysis cancelled','AbortError');
+function loaded(video,signal){return new Promise((resolve,reject)=>{
+  let timer;
+  const cleanup=()=>{clearTimeout(timer);video.removeEventListener('loadeddata',ok);video.removeEventListener('error',fail);signal.removeEventListener('abort',cancel);};
+  const ok=()=>{cleanup();resolve();},fail=()=>{cleanup();reject(new Error('Could not decode this local video.'));},cancel=()=>{cleanup();reject(abortError());};
+  video.addEventListener('loadeddata',ok,{once:true});video.addEventListener('error',fail,{once:true});signal.addEventListener('abort',cancel,{once:true});
+  timer=setTimeout(fail,15000);if(signal.aborted)cancel();else if(video.readyState>=2)ok();
+});}
+export function seekDecodedFrame(video,time,signal){return new Promise((resolve,reject)=>{
+  if(signal.aborted){reject(abortError());return;}
+  if(!video.requestVideoFrameCallback){reject(new Error('This browser cannot confirm decoded frames. Use a current Chrome browser.'));return;}
+  // loadeddata already confirms the initial frame; no seek event is emitted at the same time.
+  if(Math.abs(video.currentTime-time)<.00001&&video.readyState>=2){resolve(video.currentTime);return;}
+  let timer,callback,seeked=false,presented=null;
+  const cleanup=()=>{clearTimeout(timer);video.removeEventListener('seeked',onSeek);video.removeEventListener('error',fail);signal.removeEventListener('abort',cancel);if(callback!==undefined)video.cancelVideoFrameCallback(callback);};
+  const done=()=>{if(seeked&&presented!==null){cleanup();resolve(presented);}};
+  const onSeek=()=>{seeked=true;done();},fail=()=>{cleanup();reject(new Error('A video frame did not finish decoding. Try another passage.'));},cancel=()=>{cleanup();reject(abortError());};
+  callback=video.requestVideoFrameCallback((now,metadata)=>{presented=metadata.mediaTime;done();});
+  video.addEventListener('seeked',onSeek,{once:true});video.addEventListener('error',fail,{once:true});signal.addEventListener('abort',cancel,{once:true});timer=setTimeout(fail,8000);video.currentTime=time;
+});}
+export function setupPassageAnalysis(video){
+  const $=id=>document.getElementById(id),form=$('analysis-context'),button=$('analyze-passage'),cancel=$('cancel-analysis'),exportButton=$('export-analysis');
+  let controller=null,report=null,version=0;
+  const context=()=>Object.fromEntries(['string','exercise','dynamic','bowRegion'].map(name=>[name,form.elements.namedItem(name).value]));
+  const controls=()=>{button.disabled=!!controller||video.readyState<2||!!video.error||!context().string;cancel.disabled=!controller;exportButton.disabled=!report;};
+  function list(parent,items){parent.replaceChildren();for(const text of items){const li=document.createElement('li');li.textContent=text;parent.append(li);}}
+  function guide(ctx){
+    $('string-advice').replaceChildren();
+    for(const check of practiceChecks(ctx)){
+      const p=document.createElement('p'),a=document.createElement('a'),source=TEACHING_SOURCES.find(s=>s.id===check.source);
+      p.append(document.createTextNode(check.text+' '));a.textContent='Teaching source';a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';p.append(a);$('string-advice').append(p);
+    }
+  }
+  function clear(reason){version++;controller?.abort();controller=null;report=null;$('analysis-report').hidden=true;$('analysis-status').textContent=reason;controls();}
+  form.addEventListener('submit',event=>event.preventDefault());
+  form.addEventListener('change',()=>{clear('Context changed. Analyze again to use these choices.');guide(context());});
+  $('upload').addEventListener('change',()=>clear('Video changed. Choose the intended string, pause at a passage, and analyze.'));
+  video.addEventListener('loadeddata',controls);video.addEventListener('error',()=>clear('This video is unavailable.'));video.addEventListener('emptied',controls);
+  cancel.addEventListener('click',()=>clear('Analysis cancelled. No result was saved.'));
+  button.addEventListener('click',async()=>{
+    const ctx=context(),src=video.currentSrc,start=video.currentTime,end=Math.min(start+PASSAGE_POLICY.seconds,video.duration-.03);
+    if(controller||!ctx.string||!src||video.readyState<2)return;
+    if(end-start<PASSAGE_POLICY.minSpanSeconds){$('analysis-status').textContent='Choose a start point at least two seconds before the end of the video.';return;}
+    video.pause();report=null;$('analysis-report').hidden=true;controller=new AbortController();const signal=controller.signal,run=++version;controls();
+    const decoder=document.createElement('video');decoder.muted=true;decoder.playsInline=true;decoder.preload='auto';decoder.setAttribute('aria-hidden','true');decoder.className='analysis-decoder';document.body.append(decoder);
+    try{
+      $('analysis-status').textContent='Loading on-device AI and a separate local decoder. The inspection frame stays in place.';
+      const detector=await getPoseDetector();if(signal.aborted)throw abortError();
+      decoder.src=src;await loaded(decoder,signal);
+      const canvas=document.createElement('canvas');canvas.width=decoder.videoWidth;canvas.height=decoder.videoHeight;const drawing=canvas.getContext('2d');
+      const intervals=Math.floor((end-start)*PASSAGE_POLICY.samplesPerSecond),samples=[];
+      for(let i=0;i<=intervals;i++){
+        const requested=start+i/PASSAGE_POLICY.samplesPerSecond,timestamp=await seekDecodedFrame(decoder,requested,signal);
+        if(signal.aborted)throw abortError();
+        drawing.drawImage(decoder,0,0);const result=detector.detect(canvas),points=[];
+        for(const index of [11,12,14,16]){const p=result.landmarks?.[0]?.[index];if(p)points[index]={x:p.x,y:p.y,visibility:p.visibility,...(p.presence===undefined?{}:{presence:p.presence})};}
+        samples.push({requestedTimeSeconds:requested,timestampSeconds:timestamp,points});
+        $('analysis-status').textContent=`Analyzing decoded frame ${i+1}/${intervals+1} locally…`;
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
+      if(signal.aborted||run!==version)return;
+      report={schemaVersion:1,type:'bowline-passage-analysis',createdAt:new Date().toISOString(),model:detector.bowlineModelInfo,source:{filename:$('filename').textContent,width:canvas.width,height:canvas.height,durationSeconds:video.duration},range:{requestedStartSeconds:start,requestedEndSeconds:start+intervals/PASSAGE_POLICY.samplesPerSecond,startSeconds:samples[0].timestampSeconds,endSeconds:samples.at(-1).timestampSeconds},...summarizePassage(samples,canvas.width,canvas.height,ctx),samples};
+      $('analysis-summary').textContent=report.status==='measured'?'Motion measured — technique verdict not established':'Insufficient tracking evidence — motion conclusions withheld';
+      $('analysis-range').textContent=`${report.range.startSeconds.toFixed(2)}–${report.range.endSeconds.toFixed(2)}s · intended ${ctx.string} string (your selection) · ${report.quality.usableArmFrames}/${report.quality.sampledFrames} usable arm frames. Sampling coverage is not a positioning-accuracy score.`;
+      list($('analysis-observations'),report.observations);list($('analysis-unavailable'),report.notAssessed);$('analysis-report').hidden=false;
+      $('analysis-status').textContent='Analysis complete. No video or frames were uploaded. Export to keep this report; changing video/context clears it.';
+    }catch(error){if(run===version){report=null;$('analysis-status').textContent=error.name==='AbortError'?'Analysis cancelled.':`Analysis could not complete: ${error.message}`;}}
+    finally{decoder.pause();decoder.removeAttribute('src');decoder.load();decoder.remove();if(run===version){controller=null;controls();}}
+  });
+  exportButton.addEventListener('click',()=>{
+    if(!report)return;
+    const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='bowline-analysis.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+  guide(context());controls();
+}

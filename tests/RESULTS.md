@@ -1,5 +1,15 @@
 # Verification
 
+## Automatic passage analysis and sourced string guidance
+
+Unit checks passed for projected elbow ranges, shoulder-normalized wrist spread, explicit user-selected context, linked G/D/A/E guidance, and evidence withholding on missing, duplicate, short, low-confidence, or degenerate samples. Syntax, unique HTML IDs, and whitespace checks passed.
+
+Real-time Chrome passed 31 browser checks: automatic analysis on both actual demo clips with Full, 21 presented-frame samples per passage, matching requested/decoded frame times, changing measured arm geometry, preserved inspection time, sources/provenance in exports, no media payloads, context invalidation, insufficient remaining duration, cancellation during sampling, context/source changes during processing, and a negative inference check on an empty image. The empty frame yielded no motion conclusions. See `passage-browser-results.json` for results and descriptive measurements. Intended strings in these tests are supplied context, not ground-truth labels for the demo music.
+
+The live-demo suite and manual frame-review suite passed again after integration, covering looping, actual model overlays, pause/seek/resize, capture/export, annotation zoom and placement, saving/reopening, persistence, and source isolation. The new section was visually inspected in the full rendered desktop page.
+
+These tests verify functionality and evidence guards, not improved localization accuracy or agreement with violin teachers. No model was trained on web pages or performance footage. General teaching guidance is separate from detected observations, and no automatic technique correctness grade is claimed.
+
 ## Manual positioning and attributed technique reviews
 
 Passed geometry unit checks for original-image aspect ratio, known line angles and crossings, degenerate/parallel/non-crossing segments, bridge calibration, client-coordinate mapping after resize, contextual target gates, and manual-versus-AI pixel differences. JavaScript syntax and whitespace checks passed.

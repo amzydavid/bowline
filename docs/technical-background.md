@@ -12,6 +12,14 @@ These measurements describe image geometry. They help observe upper-arm movement
 
 The Full/Lite comparison uses the same decoded frames, not frames sampled at different playback times. Its initial 14-frame run found 42/42 usable right-arm points for Full versus 39/42 for Lite under the same confidence policy. This informs model selection but does not establish spatial accuracy without labeled reference locations. No LLM is used to fabricate or correct joint coordinates.
 
+## Working now: automatic passage observations
+
+The automatic analysis tool samples the next five seconds from the selected start time using a separate local decoder and the same Full model. It confirms presented frames, freezes each sampled image for inference, and retains both requested times and decoded-frame times. The visible inspection player remains paused in place. Cancellation, a new video, or changed context discards pending results.
+
+`passage-analysis.js` computes a projected elbow-angle range and, when both shoulders are usable, wrist spread relative to the right shoulder in shoulder-width units. Confidence, minimum segment length, unique decoded timestamps, sample count, coverage, and temporal-span gates withhold insufficient evidence. These guards are engineering policies, not validated accuracy thresholds. Results and raw sample predictions can be exported locally without media payloads.
+
+`technique-knowledge.js` supplies attributed string-level practice guidance separately from measured observations. The intended string, exercise, dynamic, and bow region are user-selected; they are not inferred. Reading web references does not train a classifier. No automatic proper-technique verdict is produced. Teaching sources and requirements for validating a classifier are in `technique-evidence.md`.
+
 ## Working now: reviewed instrument positioning
 
 Body landmarks do not include the bow or violin. The frame-review workspace now collects six manual instrument references: two bow-hair points, two bridge endpoints, and the selected string at the bridge and fingerboard end. Optional manual right-arm references can be compared with the frozen model predictions. These are human annotations with an explicit review status, not automatically detected instrument landmarks or independently verified ground truth.

@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Passage analysis browser checks</title><style>iframe{width:1000px;height:800px}pre{white-space:pre-wrap}</style><h1>Automatic passage checks</h1><pre id="out">Running…</pre><iframe id="app" src="../index.html" title="App under test"></iframe>
+<script type="module">
+import {getPoseDetector} from '../pose-model.js';
+import {summarizePassage} from '../passage-analysis.js';
+const frame=document.getElementById('app'),results=[],reports=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));let state='failed';
+const check=(ok,label)=>{if(!ok)throw new Error(label);results.push('PASS '+label);};
+async function wait(fn,label,limit=90000){const start=performance.now();while(!fn()){if(performance.now()-start>limit)throw new Error(label);await sleep(100);}}
+try{
+ await wait(()=>frame.contentDocument?.querySelectorAll('.score-flow svg').length===2,'App initialized');
+ const doc=frame.contentDocument,win=frame.contentWindow,$=id=>doc.getElementById(id),video=$('video'),form=$('analysis-context');
+ const field=n=>form.elements.namedItem(n);
+ for(const string of ['G','D','A','E']){field('string').value=string;form.dispatchEvent(new win.Event('change'));check($('string-advice').textContent.startsWith(string),'Specific sourced guidance for '+string);}
+ field('string').value='';form.dispatchEvent(new win.Event('change'));check($('analyze-passage').disabled,'Intended string required rather than invented');
+ for(const clip of ['jig','stroh']){
+  doc.querySelector(`[data-demo="${clip}"]`).click();await wait(()=>$('demo-status').textContent.includes('playing muted'),'Demo loaded');video.pause();video.currentTime=10;await wait(()=>!video.seeking,'Seek finished');await sleep(200);
+  field('string').value='D';field('exercise').value='scale';form.dispatchEvent(new win.Event('change'));
+  const before=video.currentTime;$('analyze-passage').click();
+  await wait(()=>!$('analysis-report').hidden||$('analysis-status').textContent.includes('could not complete'),()=> $('analysis-status').textContent);
+  check(!$('analysis-report').hidden,clip+': automatic analysis completed: '+$('analysis-status').textContent);
+  check(Math.abs(video.currentTime-before)<.00001&&video.paused,clip+': inspection frame preserved');
+  check($('analysis-summary').textContent.includes('Motion measured'),clip+': actual video produced usable motion measurements');
+  const oldURL=win.URL.createObjectURL,oldClick=win.HTMLAnchorElement.prototype.click;let exported;
+  try{win.URL.createObjectURL=function(blob){if(blob.type==='application/json')exported=blob;return oldURL.call(this,blob);};win.HTMLAnchorElement.prototype.click=function(){if(!this.download)return oldClick.call(this);};$('export-analysis').click();}finally{win.URL.createObjectURL=oldURL;win.HTMLAnchorElement.prototype.click=oldClick;}
+  const report=JSON.parse(await exported.text());reports.push({clip,quality:report.quality,measurements:report.measurements,range:report.range});
+  check(report.model.name==='pose_landmarker_full'&&report.samples.length===21,clip+': Full model provenance and 21 decoded samples');
+  check(report.samples.every(s=>Math.abs(s.requestedTimeSeconds-s.timestampSeconds)<.08),clip+': requested times match presented decoded frames');
+  check(report.measurements.elbowAngle.max-report.measurements.elbowAngle.min>1,clip+': distinct frames yield changing arm geometry');
+  check(report.context.stringOrigin.includes('user-selected')&&report.assessment.includes('not validated')&&!('score' in report),clip+': selected string and limits explicit; no fake technique grade');
+  check(report.sources.every(s=>s.url.startsWith('https://'))&&report.notAssessed.some(t=>t.includes('physical string contact')),clip+': linked sources and contact limitation retained');
+  check(!('images' in report)&&!('videoBytes' in report),clip+': export has no media payload');
+  field('string').value='G';form.dispatchEvent(new win.Event('change'));check($('analysis-report').hidden&&$('export-analysis').disabled,clip+': context changes invalidate report');
+ }
+ video.currentTime=video.duration-.5;await wait(()=>!video.seeking,'End seek finished');$('analyze-passage').click();check($('analysis-status').textContent.includes('at least two seconds'),'Too-short remaining passage rejected');
+ video.currentTime=10;await wait(()=>!video.seeking,'Seek finished');$('analyze-passage').click();await wait(()=>/Analyzing decoded frame ([2-9]|1[0-9])\//.test($('analysis-status').textContent),'Sampling has started');$('cancel-analysis').click();await sleep(200);check($('analysis-report').hidden&&$('export-analysis').disabled&&$('cancel-analysis').disabled,'Cancellation leaves no stale result');
+ $('analyze-passage').click();field('string').value='A';form.dispatchEvent(new win.Event('change'));await sleep(200);check($('analysis-report').hidden&&!$('analyze-passage').disabled,'Context change cancels in-flight analysis safely');
+ $('analyze-passage').click();doc.querySelector('[data-demo="jig"]').click();await wait(()=>$('demo-status').textContent.includes('playing muted'),'Replacement loaded');await sleep(300);check($('analysis-report').hidden&&$('export-analysis').disabled,'Video replacement discards in-flight result');video.pause();
+ const blank=document.createElement('canvas');blank.width=640;blank.height=480;const model=await getPoseDetector();const points=model.detect(blank).landmarks?.[0]||[];const negative=summarizePassage(Array.from({length:21},(_,i)=>({timestampSeconds:i/4,points})),640,480,{string:'D'});check(negative.status==='insufficient-evidence'&&negative.measurements===null,'Actual Full model on an empty frame produces no technique conclusions');
+ check(!doc.querySelector('.eyebrow')&&!doc.getElementById('motion-toggle'),'Interface rules preserved');state='passed';
+}catch(error){results.push('FAIL '+error.stack);}
+document.getElementById('out').textContent=results.join('\n');document.title=state;
+if(location.port==='8001')await fetch('/__test_result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state,results,reports})});
+</script></html>

@@ -34,3 +34,5 @@ bowline-catalogue*.json
 bowline-poses*.json
 bowline-reviewed-frames*.json
 media/*.download
+
+bowline-analysis*.json

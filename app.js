@@ -7,6 +7,7 @@ import { setupHeroScore } from './hero-score.js';
 import { getPoseDetector } from './pose-model.js';
 import { setupInlineDemos } from './inline-demos.js';
 import { setupFrameReview } from './frame-review.js';
+import { setupPassageAnalysis } from './analyze-video.js';
 setupCatalogue();
 setupHeroScore(document.getElementById('hero-score'));
 setupInlineDemos();
@@ -25,6 +26,7 @@ function updateMetrics() {
 }
 setupPoseSamples(video, overlay);
 setupFrameReview(video, overlay);
+setupPassageAnalysis(video);
 let objectURL;
 let detector;
 let enabled = false;

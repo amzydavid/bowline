@@ -44,6 +44,21 @@
         <p id="pose-status" role="status">No samples saved. Export before refreshing or changing videos.</p>
       </div>
     </section>
+    <section class="frame-review passage-analysis" aria-labelledby="analysis-title">
+      <h2 id="analysis-title">Analyze a passage automatically</h2>
+      <p>Pause at the start of a passage. Bowline samples the next five seconds with the on-device pose model and summarizes visible arm movement. No manual marks are needed. This produces measured observations and practice checks; it does not establish that your technique is correct.</p>
+      <form id="analysis-context">
+        <label>Intended string (you select)<select name="string"><option value="">Choose G, D, A, or E</option><option>G</option><option>D</option><option>A</option><option>E</option></select></label>
+        <label>Exercise<select name="exercise"><option value="open-string">Single-string open-string strokes</option><option value="scale">Scale or arpeggio</option><option value="string-crossings">Intentional string crossings</option><option value="other">Other / not specified</option></select></label>
+        <label>Intended dynamic<select name="dynamic"><option value="unspecified">Not specified</option><option value="soft">Soft</option><option value="medium">Medium</option><option value="loud">Loud</option></select></label>
+        <label>Intended bow region<select name="bowRegion"><option value="unspecified">Not specified</option><option value="whole">Whole bow</option><option value="lower">Lower / frog</option><option value="middle">Middle</option><option value="upper">Upper / tip</option></select></label>
+      </form>
+      <div class="review-actions"><button id="analyze-passage" type="button" disabled>Analyze next 5 seconds</button><button id="cancel-analysis" type="button" disabled>Cancel analysis</button><button id="export-analysis" type="button" disabled>Export analysis (.json)</button></div>
+      <p id="analysis-status" role="status">Select a video and intended string to begin. The string is not recognized automatically.</p>
+      <div id="analysis-report" hidden><h3 id="analysis-summary"></h3><p id="analysis-range"></p><h3>Measured from the video</h3><ul id="analysis-observations"></ul><h3>What this analysis cannot establish</h3><ul id="analysis-unavailable"></ul></div>
+      <h3>Practice checks from violin teachers</h3><p>These are general teaching principles for your selected context, not detected mistakes in this video. A useful arm level depends on the string and where you are in the stroke; there is no universal elbow-angle target.</p><div id="string-advice"></div>
+      <p>Body-pose AI measures the arm. The feedback summaries use explicit measurements and cited teaching rules. No violin-specific classifier has been trained or validated. Contact analysis still requires the manual tool below, and visible overlap cannot prove physical contact.</p>
+    </section>
     <section class="frame-review" aria-labelledby="review-title">
       <h2 id="review-title">Check positions and review technique</h2>
       <p>Pause a clear frame in the inspection player. Mark visible bow hair, the bridge, and one selected string to measure their geometry. Optional arm reference points let you compare the AI positions with your own marks.</p>

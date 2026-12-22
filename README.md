@@ -34,6 +34,20 @@ Browser integration checks are at http://127.0.0.1:8000/tests/demo-browser.html.
 2. Enable arm tracking and wait for the model download. Look for labeled shoulder, elbow, and wrist markers. Keep one player in view, with the right arm unobstructed. Hidden or uncertain joints are intentionally omitted.
 3. Pause on a clear frame, seek forward, then backward. Look for markers on the newly selected frame, not the previous pose. Resize the window from wide to narrow: each marker should remain over the same joint. Toggle Show markers to compare.
 
+## Automatic passage analysis (no manual marks)
+
+1. Inspect a demo or choose your own local video. Pause at the start of a clear passage with at least two seconds remaining.
+2. In “Analyze a passage automatically,” choose the intended string, exercise, dynamic, and bow region. These choices are supplied by you, not recognized from the recording.
+3. Choose “Analyze next 5 seconds.” MediaPipe Full samples up to 21 decoded frames at four per second. A separate local video decoder leaves the inspection frame in place. Current Chrome is required for decoded-frame callbacks. Cancel stops processing; changing the video or context cancels and clears the result.
+4. Read the observed image-space elbow-angle range and wrist spread relative to the right shoulder, normalized by visible shoulder width. These describe movement and can be affected by perspective, body rotation, and model errors. Wrist spread is not bow speed or wrist-joint flexibility. Uncertain frames are excluded; too little usable evidence withholds the motion summary.
+5. Read the separately labeled, linked teaching checks for the selected string. Export a local `bowline-analysis.json` report if needed. It includes model identity, sample timestamps, confidence policy, context, raw selected landmark predictions, observations, and source links. It contains no video/images, and is held in memory until export. Changing context/video or refreshing clears it.
+
+The sample-adequacy policy is at least eight usable right-arm frames, at least 70% arm coverage, and at least two seconds between first/last usable frames. This is an engineering guard, **not a validated accuracy or technique threshold**. Duplicate decoded timestamps cannot inflate the sample count. Arm segments shorter than four intrinsic image pixels are excluded as degenerate. Body-relative wrist spread additionally needs both shoulders in sufficient frames. This is a sparse passage summary, not continuous motion capture; it can miss fast events between samples.
+
+`analyze-video.js` handles local decoding, cancellation, and the interface. `passage-analysis.js` calculates the observed motion and evidence gates. `technique-knowledge.js` contains short attributed teaching summaries. MediaPipe is the pretrained AI estimator; deterministic summaries and teaching rules are not a newly trained violin model. There is no automatic proper/improper technique verdict, bow/string detection, force estimate, or audio evaluation. G/D/A/E guidance explains relative bow-arm levels without inventing fixed per-string angles or optimal contact percentages. Web reading is **reference research, not model training**.
+
+See `docs/technique-evidence.md` for teaching sources, capability boundaries, and the evaluation needed before a correctness classifier could be trusted. Unit checks: `node tests/passage-analysis.test.mjs`. Actual-video browser checks: `tests/passage-browser.html`.
+
 ## Review positioning and technique
 
 1. Inspect a demo or select your own video, pause on a clear frame, then choose “Mark this paused frame” in “Check positions and review technique.” Look for cyan manual marks over the video; green markers remain the AI predictions.
