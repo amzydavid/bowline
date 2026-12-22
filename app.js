@@ -6,6 +6,7 @@ import { setupDemoClips } from './demo-clips.js';
 import { setupHeroScore } from './hero-score.js';
 import { getPoseDetector } from './pose-model.js';
 import { setupInlineDemos } from './inline-demos.js';
+import { setupFrameReview } from './frame-review.js';
 setupCatalogue();
 setupHeroScore(document.getElementById('hero-score'));
 setupInlineDemos();
@@ -23,6 +24,7 @@ function updateMetrics() {
   $('wrist-position').textContent = metrics.wrist ? `${Math.round(metrics.wrist.x * 100)}%, ${Math.round(metrics.wrist.y * 100)}%` : '—';
 }
 setupPoseSamples(video, overlay);
+setupFrameReview(video, overlay);
 let objectURL;
 let detector;
 let enabled = false;

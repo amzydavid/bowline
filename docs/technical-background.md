@@ -1,6 +1,6 @@
 # Bowline technical background
 
-Bowline aims to analyze violin technique and bow–string contact through video playback. Its first working layer tracks the bowing arm; contact analysis and validated technique feedback are planned layers, not implemented capabilities.
+Bowline aims to analyze violin technique and bow–string contact through video playback. Its working layers track the bowing arm and support manual instrument annotations, apparent crossing geometry, and attributed reviewer assessments. Automatic instrument detection and validated automatic technique feedback are not implemented.
 
 ## Working now: arm tracking
 
@@ -12,18 +12,24 @@ These measurements describe image geometry. They help observe upper-arm movement
 
 The Full/Lite comparison uses the same decoded frames, not frames sampled at different playback times. Its initial 14-frame run found 42/42 usable right-arm points for Full versus 39/42 for Lite under the same confidence policy. This informs model selection but does not establish spatial accuracy without labeled reference locations. No LLM is used to fabricate or correct joint coordinates.
 
-## Next: bow and instrument tracking
+## Working now: reviewed instrument positioning
 
-Body landmarks do not include the bow or violin. We need separately labeled instrument landmarks or segmentation: the visible bow-hair line or bow endpoints, bridge, and relevant string/fingerboard region. An annotation tool and reviewed examples should precede any trained instrument model.
+Body landmarks do not include the bow or violin. The frame-review workspace now collects six manual instrument references: two bow-hair points, two bridge endpoints, and the selected string at the bridge and fingerboard end. Optional manual right-arm references can be compared with the frozen model predictions. These are human annotations with an explicit review status, not automatically detected instrument landmarks or independently verified ground truth.
 
-With a suitable camera view and validated landmarks, compute the projected bow-to-bridge angle and an apparent intersection between bow hair and the string region. Express the projected sounding-point position relative to bridge and fingerboard references. Retain confidence, visibility, timestamp, and camera information with each result; withhold measurements where the contact region is hidden.
+`review-geometry.js` computes a projected bow-to-bridge angle and apparent bow/string intersection from those marks using the original video aspect ratio. Crossing position is expressed between bridge (0%) and fingerboard-end (100%) references. Invalid, tiny, non-crossing, inconsistently marked, or nearly parallel geometry withholds the crossing result. Users must leave unclear frames unreviewed or mark them uncertain. Saved records retain local video identity, timestamp, dimensions, camera/exercise context, raw AI confidence, model identity, and separate human marks. Playback and seeking invalidate display marks rather than carrying them onto a new frame.
 
 A visible overlap in one image is only an apparent contact point. Perspective, occlusion, and motion blur must be checked against manually reviewed reference frames. Single-view geometry does not directly measure contact force, bow pressure, muscle tension, or sound quality.
 
-## Then: exercise-specific technique feedback
+## Working now: attributed exercise-specific reviews
+
+The form records reviewer-entered technique statements and optional comparisons with supplied image-space targets. It requires a reference source and same-view confirmation for target comparisons; it supplies no default correct range. Confirmed labels require reviewer identity and an explicit confirmation, with a selected string and usable geometry before an appropriate / needs-attention assessment. Teacher status is explicitly self-reported. These are recorded judgments, not AI verdicts.
 
 Name the task before judging it: open-string stroke, scale, string crossing, articulation, bow region, tempo, and intended sound. Collect teacher-reviewed examples and explicit labels for the specific feedback we want to support. Avoid universal “correct” elbow angles or contact positions across all playing styles and strokes.
 
 Evaluate prediction error and missing detections, not just attractive overlays. Use reference points in the same camera image for 2D comparisons, camera calibration for 3D projections, and participant-separated evaluation when training models. Compare stroke-to-stroke patterns and show reviewed evidence alongside any eventual feedback.
 
 VioDat is a candidate reference source for body motion, subject to access and licensing. Its suitability for bow/contact supervision must be verified from the actual annotations; it is not assumed to label those features. No VioDat evaluation or model training has run in this project.
+
+## Next: validated automatic assessment
+
+Collect licensed, teacher-reviewed examples across players and camera views. Define a held-out evaluation set before training any bow/instrument detector. Measure joint/landmark localization error, missed and false detections, and assessment agreement with reviewers. Only then claim improved accuracy or automate exercise-specific feedback. No automatic technique classifier has been trained or validated in this version.

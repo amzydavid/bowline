@@ -2,7 +2,7 @@
 
 A browser-only video viewer with MediaPipe Full AI right-arm tracking. Video and frames are never uploaded. Clip descriptions are saved in browser storage; selected landmark samples can be exported locally as JSON. Network requests download the tracking library and model, so tracking initially requires internet access. Videos are not mirrored; right means the player's anatomical right.
 
-Bowline aims to analyze violin technique and bow–string contact through video playback. The current working layer tracks the arm. Bow/instrument landmarks, contact estimation, and teacher-reviewed technique feedback are future layers described in `docs/technical-background.md`.
+Bowline aims to analyze violin technique and bow–string contact through video playback. The working layers track the arm and let a human mark bow/instrument positions on paused frames, measure projected geometry, and record exercise-specific reviews. Automatic instrument detection and validated automatic technique assessment remain future work described in `docs/technical-background.md`.
 
 The interface uses a black theme with floating musical notes and a continuously scrolling SVG score based on the supplied arpeggio image. Two repeated score tiles form a seamless 85 BPM loop, preserving the opening rest and 32 quarter-note placements in 4/4. This is a silent visual animation. There are no decorative animation pause buttons; reduced-motion preferences stop the animation automatically. The cropped reference has no clef/key signature, so the code reproduces staff positions without assigning pitch names. VioDat access status and a prepared request are documented in `docs/viodat-access.md`; no dataset evaluation has run yet.
 
@@ -34,6 +34,20 @@ Browser integration checks are at http://127.0.0.1:8000/tests/demo-browser.html.
 2. Enable arm tracking and wait for the model download. Look for labeled shoulder, elbow, and wrist markers. Keep one player in view, with the right arm unobstructed. Hidden or uncertain joints are intentionally omitted.
 3. Pause on a clear frame, seek forward, then backward. Look for markers on the newly selected frame, not the previous pose. Resize the window from wide to narrow: each marker should remain over the same joint. Toggle Show markers to compare.
 
+## Review positioning and technique
+
+1. Inspect a demo or select your own video, pause on a clear frame, then choose “Mark this paused frame” in “Check positions and review technique.” Look for cyan manual marks over the video; green markers remain the AI predictions.
+2. Place the six instrument points in order: two visible bow-hair points on opposite sides of the strings, two bridge endpoints, and the same selected string at the bridge and fingerboard end. Use zoom, keyboard arrows, Alt for fine steps, and Undo to refine placement. Optional shoulder/elbow/wrist marks show pixel differences from the frozen AI estimate; these differences are not a validated accuracy score.
+3. Check the projected bow/bridge angle and apparent crossing position. Degenerate lines, inconsistent bridge references, nearly parallel crossing lines, or non-crossing segments withhold the crossing measurement. These are image-space measurements: 0° means parallel image lines, and 0–100% runs from the bridge toward the marked fingerboard end. Perspective can distort both; visible overlap cannot prove physical contact.
+4. Supply the exercise, string, intended bow direction, and camera view. Optional targets require a reference source and confirmation that they apply to the same camera view. Bowline compares those supplied targets, without inventing a universal correct range or automatically grading technique.
+5. Save unreviewed marks, or record a named review. Confirmed positions require reviewer identity and explicit confirmation. Appropriate / needs-attention labels additionally require measured geometry and a selected string. Teacher status is self-reported. Starting another review clears the previous assessment and confirmation. This prevents an old assessment from silently carrying onto another frame.
+
+Reviews are saved in localStorage under `bowline.reviewed-frames.v1`; export a backup as `bowline-reviewed-frames.json`. Reopening requires the identical video contents, identified using a local SHA-256 digest, and its original timestamp. The browser reads the selected file to compute this identity, which may take time for large files. Playback/seek/source changes clear manual marks from the display; saved records remain. Clearing browser data removes records, and different ports/browsers have separate storage. Exports contain points, metadata, model provenance, targets, and review statements, **no images or video bytes**. Import is not implemented. If storage fails, export before leaving.
+
+`frame-review.js` connects paused frames, point placement, forms, storage, and exports. `review-geometry.js` computes image-space line angles/intersections and comparisons against supplied targets. It keeps human marks separate from MediaPipe predictions so reviewed examples can later support an accuracy evaluation and appropriately licensed training data. No new model has been trained and no improvement in localization accuracy has been demonstrated by adding this tool.
+
+Run `node tests/review-geometry.test.mjs` if Node is installed. `tests/frame-review-browser.html` tests the workflow with synthetic marks on actual decoded video and the Full model; run only in an isolated browser profile because the harness clears the frame-review storage key on its own origin. Synthetic test labels are not violin training references.
+
 ## The connection file, in five sentences
 
 `video-overlay.js` connects the video element to the transparent canvas above it.
@@ -48,7 +62,7 @@ Pause and seek events refresh the detection, while seeking clears old markers an
 
 ### Local AI tracking upgrade
 
-The default is now MediaPipe Pose Landmarker Full, replacing Lite. This is pretrained on-device AI, not a newly trained violin model or a cloud LLM. No API key, paid inference request, or video upload is involved. Confidence filtering withholds uncertain measurements instead of inventing replacement coordinates. It does not measure bow/string contact or grade correct technique.
+The default is now MediaPipe Pose Landmarker Full, replacing Lite. This is pretrained on-device AI, not a newly trained violin model or a cloud LLM. No API key, paid inference request, or video upload is involved. Confidence filtering withholds uncertain measurements instead of inventing replacement coordinates. The model itself does not detect the bow or strings; manual frame review supplies the image-space instrument geometry. It does not grade correct technique.
 
 `tests/model-comparison.html` compares Lite and Full on identical frozen decoded frames from both playing-only clips. The recorded 14-frame CPU run found 39/42 usable joint estimates for Lite and 42/42 for Full using the same 0.65 confidence policy, with median inference times around 36.4ms and 37.6ms respectively. See `tests/model-comparison-results.json`. These are coverage and runtime observations on a small sample, not a ground-truth accuracy benchmark. Teacher-reviewed reference labels are still needed to measure joint-location error and validate technique feedback.
 

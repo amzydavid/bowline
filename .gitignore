@@ -32,4 +32,5 @@ violin-motion-lab-poses*.json
 
 bowline-catalogue*.json
 bowline-poses*.json
+bowline-reviewed-frames*.json
 media/*.download

@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Frame review integration checks</title>
+<style>iframe{width:1024px;height:900px}pre{white-space:pre-wrap}</style><h1>Frame review browser checks</h1><pre id="out">Running…</pre><iframe id="app" title="Test app"></iframe>
+<script type="module">
+const frame=document.getElementById('app'),results=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const check=(ok,label)=>{if(!ok)throw new Error(label);results.push(`PASS ${label}`);};
+async function wait(fn,label,limit=90000){const start=performance.now();while(!fn()){if(performance.now()-start>limit)throw new Error(label);await sleep(100);}}
+const key='bowline.reviewed-frames.v1';let state='failed';
+try{
+ localStorage.removeItem(key);frame.src='../index.html';
+ await wait(()=>frame.contentDocument?.querySelectorAll('.score-flow svg').length===2,'App initialized');
+ let doc=frame.contentDocument,win=frame.contentWindow;
+ let $=id=>doc.getElementById(id),video=$('video');
+ async function select(clip){doc.querySelector(`[data-demo="${clip}"]`).click();await wait(()=>$('demo-status').textContent.includes('playing muted'),'Demo loaded');video.pause();await wait(()=>!$('review-begin').disabled,'Local video identity available');}
+ async function seek(t){video.currentTime=t;await wait(()=>!video.seeking,'Seek finished');await sleep(250);}
+ await select('jig');await seek(10);$('review-begin').click();
+ const canvas=$('review-canvas');check(canvas.classList.contains('is-editing'),'Paused-frame annotation enabled');
+ const points=[[.2,.5],[.8,.5],[.2,.75],[.8,.75],[.5,.75],[.5,.25],[.3,.3],[.3,.5],[.5,.5]];
+ for(const [x,y] of points){const r=canvas.getBoundingClientRect();canvas.dispatchEvent(new win.PointerEvent('pointerdown',{bubbles:true,clientX:r.left+x*r.width,clientY:r.top+y*r.height}));}
+ check($('review-angle').textContent==='0.0°' && $('review-contact').textContent==='50.0%','Known synthetic geometry measures 0 degrees / 50 percent');
+ const pixels=()=>canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i)=>i%4===3&&v>0);
+ check(pixels(),'Manual markers drawn separately from AI');
+ const width=video.getBoundingClientRect().width;$('review-zoom').value='2';$('review-zoom').dispatchEvent(new win.Event('input'));await sleep(200);
+ check(Math.abs(video.getBoundingClientRect().width/width-2)<.03,'Zoom doubles the displayed image');
+ frame.style.width='400px';await sleep(250);
+ let vr=video.getBoundingClientRect(),cr=canvas.getBoundingClientRect();check(Math.abs(vr.width-cr.width)<1&&Math.abs(vr.x-cr.x)<1&&Math.abs(vr.y-cr.y)<1,'Manual overlay aligned after zoom and narrow resize');
+ check($('review-contact').textContent==='50.0%','Normalized measurement unchanged by resize');
+ frame.style.width='1024px';$('review-zoom').value='1';$('review-zoom').dispatchEvent(new win.Event('input'));await sleep(200);
+ $('review-point').value='bow1';$('review-point').dispatchEvent(new win.Event('change'));
+ canvas.dispatchEvent(new win.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));canvas.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Enter',bubbles:true}));$('review-undo').click();
+ const form=$('review-form'),f=n=>form.elements.namedItem(n);
+ f('exercise').value='SYNTHETIC UI TEST — not a technique reference';f('string').value='D';f('camera').value='front';f('maxAngle').value='5';f('contactMin').value='40';f('contactMax').value='60';f('targetSource').value='Synthetic test only';f('sameView').checked=true;form.dispatchEvent(new win.Event('input'));
+ check($('review-comparison').textContent.includes('Within')&&$('review-comparison').textContent.includes('not an automatic technique grade'),'Targets compared with explicit context and no automatic grade');
+ f('positionReview').value='confirmed';f('technique').value='appropriate-for-exercise';form.requestSubmit();
+ check($('review-status').textContent.includes('Name the reviewer')&&!localStorage.getItem(key),'Unattributed confirmed assessment rejected');
+ f('reviewer').value='Automated synthetic UI test';f('attestation').checked=true;f('technique').value='not-assessed';form.requestSubmit();
+ check($('review-count').textContent.startsWith('1 frame review'),'Frame review saved locally');check($('review-save').disabled,'Repeated save requires starting a new revision');
+ const oldURL=win.URL.createObjectURL,oldClick=win.HTMLAnchorElement.prototype.click;let exported;
+ try{win.URL.createObjectURL=function(blob){if(blob.type==='application/json')exported=blob;return oldURL.call(this,blob);};win.HTMLAnchorElement.prototype.click=function(){if(!this.download)return oldClick.call(this);};$('review-export').click();}finally{win.URL.createObjectURL=oldURL;win.HTMLAnchorElement.prototype.click=oldClick;}
+ const data=JSON.parse(await exported.text()),record=data.annotations[0];
+ check(/^sha256:[a-f0-9]{64}$/.test(record.source.id),'Record bound to locally hashed video identity');
+ check(Math.abs(record.points.bow1.x-.2)<.00001&&Math.abs(record.measurement.contactFraction-.5)<.00001,'Keyboard undo and export retain original normalized marks');
+ check(record.ai?.model.name==='pose_landmarker_full'&&record.ai.timestampSeconds===record.timestampSeconds,'Frozen AI provenance and timestamp retained alongside manual marks');
+ check(record.reviewerAssessment.label==='not-assessed'&&record.reviewerAssessment.origin.includes('not an AI verdict'),'Reviewer labels distinguished from model predictions');
+ check(!('frames' in data)&&!('video' in data),'Export has no video or image payload');
+ await video.play();await sleep(250);check(!pixels()&&$('review-angle').textContent==='—','Playback clears stale manual annotations');video.pause();
+ $('review-list').querySelector('button').click();await wait(()=>pixels()&&Math.abs(video.currentTime-10)<.001,'Saved original frame reopened');check(!canvas.classList.contains('is-editing'),'Saved marks reopen read-only until new revision');$('review-begin').click();check(!f('attestation').checked&&!f('teacher').checked&&f('positionReview').value==='unreviewed'&&f('technique').value==='not-assessed','New revision requires fresh position and technique review');
+ frame.src='../index.html?review-reload=1';await wait(()=>frame.contentDocument!==doc&&frame.contentDocument?.querySelectorAll('.score-flow svg').length===2,'Reload initialized');doc=frame.contentDocument;win=frame.contentWindow;video=$('video');
+ await select('jig');check($('review-count').textContent.startsWith('1 frame review'),'Review persists across reload and reselecting identical video');
+ await select('stroh');check($('review-count').textContent.startsWith('0 frame reviews')&&$('review-count').textContent.includes('1 total'),'Other videos never inherit saved marks');
+ state='passed';
+}catch(error){results.push(`FAIL ${error.stack}`);}finally{localStorage.removeItem(key);}
+document.getElementById('out').textContent=results.join('\n');document.title=state.toUpperCase();
+if(location.port==='8001')await fetch('/__test_result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state,results})});
+</script></html>

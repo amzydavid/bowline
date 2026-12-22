@@ -1,5 +1,13 @@
 # Verification
 
+## Manual positioning and attributed technique reviews
+
+Passed geometry unit checks for original-image aspect ratio, known line angles and crossings, degenerate/parallel/non-crossing segments, bridge calibration, client-coordinate mapping after resize, contextual target gates, and manual-versus-AI pixel differences. JavaScript syntax and whitespace checks passed.
+
+Real-time headless Chrome passed 20 review-workflow checks using actual decoded demo video and MediaPipe Full, with explicitly synthetic manual points: point placement, zoom, narrow-layout alignment, unchanged normalized measurements, keyboard adjustment/undo, target comparisons, rejected unattributed confirmation, local persistence, hash-bound source identity, export without media payloads, frozen AI provenance, playback clearing, original-frame reopening, new-revision confirmation reset, reload persistence, and source isolation. Results are in `frame-review-browser-results.json`. The harness uses an isolated profile and removes its synthetic records; these are not training labels or expert violin references.
+
+The existing live-video suite passed again for both inline demos and the inspection player, including inference, loops, pause, forward/backward seek, resizing, and pose exports. Desktop review-section layout was visually inspected. This verifies functionality and synchronization, not improved model localization accuracy, physical bow/string contact, or validated automatic technique assessment. Human marks, reviewer statements, and AI estimates remain separate.
+
 ## Full on-device AI and shared confidence policy
 
 The default detector is now MediaPipe Pose Landmarker Full. A paired CPU comparison analyzed the same 14 frozen decoded frames from both playing-only clips with Lite and Full. With identical visibility/presence thresholds (0.65) and in-frame checks, Lite returned 39/42 usable right-arm points and Full 42/42. Median observed inference times were 36.4ms and 37.6ms respectively. Raw points and timings are in `model-comparison-results.json`. This measures coverage/runtime, not ground-truth localization accuracy. Full-rendered snapshots from both clips were visually reviewed.

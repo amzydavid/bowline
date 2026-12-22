@@ -1,0 +1,25 @@
+{
+  "state": "passed",
+  "results": [
+    "PASS Paused-frame annotation enabled",
+    "PASS Known synthetic geometry measures 0 degrees / 50 percent",
+    "PASS Manual markers drawn separately from AI",
+    "PASS Zoom doubles the displayed image",
+    "PASS Manual overlay aligned after zoom and narrow resize",
+    "PASS Normalized measurement unchanged by resize",
+    "PASS Targets compared with explicit context and no automatic grade",
+    "PASS Unattributed confirmed assessment rejected",
+    "PASS Frame review saved locally",
+    "PASS Repeated save requires starting a new revision",
+    "PASS Record bound to locally hashed video identity",
+    "PASS Keyboard undo and export retain original normalized marks",
+    "PASS Frozen AI provenance and timestamp retained alongside manual marks",
+    "PASS Reviewer labels distinguished from model predictions",
+    "PASS Export has no video or image payload",
+    "PASS Playback clears stale manual annotations",
+    "PASS Saved marks reopen read-only until new revision",
+    "PASS New revision requires fresh position and technique review",
+    "PASS Review persists across reload and reselecting identical video",
+    "PASS Other videos never inherit saved marks"
+  ]
+}
