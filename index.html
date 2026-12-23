@@ -9,19 +9,9 @@
 <body>
   <div class="music-notes" aria-hidden="true"><span>♪</span><span>♫</span><span>♩</span><span>♬</span><span>♪</span><span>♫</span><span>♩</span><span>♬</span></div>
   <main>
-    <header><h1>Bowline<span>.</span></h1><p>See the movement behind your sound.</p><div id="hero-score" class="hero-score" role="img" aria-label="Continuously flowing arpeggio based on the supplied score, in four-four time at quarter note equals 85."></div></header>
-    <section class="demo-library" aria-labelledby="demo-title">
-      <h2 id="demo-title">See tracking in action</h2>
-      <p>These playing-only excerpts loop with arm tracking drawn directly over the video—no introductions, interviews, or end cards. Watch the markers move, then open a clip in the player below to pause, scrub, and capture a position. The model downloads once; video processing stays in your browser.</p>
-      <div class="demo-grid">
-        <article data-inline-demo="jig"><div class="inline-stage"><video muted loop playsinline controls preload="auto" data-source="./media/jig-performance.mp4" poster="./media/jig-tracking-preview.png" aria-label="Looping fiddle performance with live arm tracking"></video><canvas aria-hidden="true"></canvas></div><p data-inline-status aria-live="off">Loading live tracking…</p><h3>Swallowtail Jig</h3><p>Katy Adelson · Irish fiddle performance</p><p>A 74-second playing-only excerpt, with the fade-in and outro removed. Watch the shoulder act as a reference, the elbow bend, and the wrist move with the bowing hand. The line joins those three predictions on every processed frame.</p><button type="button" data-demo="jig">Inspect this performance</button><p><a href="https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm" target="_blank" rel="noopener noreferrer">Original and attribution</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p></article>
-        <article data-inline-demo="stroh"><div class="inline-stage"><video muted loop playsinline controls preload="auto" data-source="./media/stroh-performance.mp4" poster="./media/stroh-tracking-preview.png" aria-label="Looping 720p Stroh violin performance with live arm tracking"></video><canvas aria-hidden="true"></canvas></div><p data-inline-status aria-live="off">Loading live tracking…</p><h3>Stroh violin at St Cecilia’s Hall</h3><p>Luisa Brown · Traditional Bulgarian and Balkan music<br>Video: St Cecilia’s Hall: all things musical instruments</p><p>A 65-second performance excerpt in 720p, with the whole bowing arm in frame. Follow the shoulder, elbow, and wrist as the performer plays a horn-amplified Stroh violin.</p><button type="button" data-demo="stroh">Inspect this performance</button><p><a href="https://commons.wikimedia.org/wiki/File:Stroh_violin_-_St_Cecilia%27s_Hall.webm" target="_blank" rel="noopener noreferrer">Original and attribution</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p></article>
-      </div>
-      <p>The fiddle demo is 480p; the museum demo is 720p. Both are CC BY 3.0 copies from Wikimedia Commons, played muted with our live overlay. Creators do not endorse Bowline. These are licensed works, not public-domain footage.</p>
-      <p id="demo-status" role="status">The demos loop above. Select a clip for closer inspection, or choose your own video below.</p>
-    </section>
+    <header><h1>Bowline<span>.</span></h1><p>Understand your bowing. Find your next practice focus.</p><div id="hero-score" class="hero-score" role="img" aria-label="Continuously flowing arpeggio based on the supplied score, in four-four time at quarter note equals 85."></div></header>
     <section class="workspace" aria-label="Video practice workspace">
-      <h2 class="player-heading">Inspect a moment</h2>
+      <h2 class="player-heading">Start with your playing</h2><p class="workspace-intro">Choose a short clip, pause at a passage, then analyze it below. Keep one player and the full bowing arm in view.</p>
       <div class="toolbar"><label class="button" for="upload">Choose a video</label><input id="upload" type="file" accept="video/*"><span id="filename">No video selected</span><span class="local">◉ Stays on your device</span></div>
       <div id="stage" class="stage">
         <div id="empty"><span class="empty-icon">▷</span><h2>A closer look at your playing</h2><p>Choose a short video to begin.<br>Keep your right shoulder, elbow, and wrist in view.</p></div>
@@ -36,29 +26,35 @@
         <div><span>Elbow angle in the image</span><strong id="elbow-angle">—</strong><p>Estimated bend between upper arm and forearm.</p></div>
         <div><span>Wrist position (x, y)</span><strong id="wrist-position">—</strong><p>Percent across and down the video image.</p></div>
       </div>
-      <div class="samples">
-        <h2>Save a pose sample</h2>
-        <p>Pause on a clear frame with tracking enabled, then save its three arm predictions. Samples stay in this tab until exported; choosing another video starts a new set.</p>
-        <button id="save-pose" type="button" disabled>Capture arm position</button>
-        <button id="export-poses" type="button" disabled>Export poses (.json)</button>
-        <p id="pose-status" role="status">No samples saved. Export before refreshing or changing videos.</p>
-      </div>
+
     </section>
     <section class="frame-review passage-analysis" aria-labelledby="analysis-title">
-      <h2 id="analysis-title">Analyze a passage automatically</h2>
-      <p>Pause at the start of a passage. Bowline samples the next five seconds with the on-device pose model and summarizes visible arm movement. No manual marks are needed. This produces measured observations and practice checks; it does not establish that your technique is correct.</p>
+      <h2 id="analysis-title">Find your practice focus</h2>
+      <p>Choose the string and exercise you intend to play. Analyze five seconds for timestamped movement evidence and practical next steps. No manual marks are needed.</p>
       <form id="analysis-context">
         <label>Intended string (you select)<select name="string"><option value="">Choose G, D, A, or E</option><option>G</option><option>D</option><option>A</option><option>E</option></select></label>
         <label>Exercise<select name="exercise"><option value="open-string">Single-string open-string strokes</option><option value="scale">Scale or arpeggio</option><option value="string-crossings">Intentional string crossings</option><option value="other">Other / not specified</option></select></label>
         <label>Intended dynamic<select name="dynamic"><option value="unspecified">Not specified</option><option value="soft">Soft</option><option value="medium">Medium</option><option value="loud">Loud</option></select></label>
         <label>Intended bow region<select name="bowRegion"><option value="unspecified">Not specified</option><option value="whole">Whole bow</option><option value="lower">Lower / frog</option><option value="middle">Middle</option><option value="upper">Upper / tip</option></select></label>
       </form>
-      <div class="review-actions"><button id="analyze-passage" type="button" disabled>Analyze next 5 seconds</button><button id="cancel-analysis" type="button" disabled>Cancel analysis</button><button id="export-analysis" type="button" disabled>Export analysis (.json)</button></div>
+      <div class="review-actions"><button id="analyze-passage" type="button" disabled>Analyze technique</button><button id="cancel-analysis" type="button" disabled>Cancel analysis</button><button id="export-analysis" type="button" disabled>Export analysis (.json)</button></div>
       <p id="analysis-status" role="status">Select a video and intended string to begin. The string is not recognized automatically.</p>
-      <div id="analysis-report" hidden><h3 id="analysis-summary"></h3><p id="analysis-range"></p><h3>Measured from the video</h3><ul id="analysis-observations"></ul><h3>What this analysis cannot establish</h3><ul id="analysis-unavailable"></ul></div>
-      <h3>Practice checks from violin teachers</h3><p>These are general teaching principles for your selected context, not detected mistakes in this video. A useful arm level depends on the string and where you are in the stroke; there is no universal elbow-angle target.</p><div id="string-advice"></div>
+      <div id="analysis-report" hidden><div class="judge-result"><h3 id="technique-verdict"></h3><div id="technique-checks"></div></div><h3 id="analysis-summary"></h3><p id="analysis-range"></p><h3>Measured from the video</h3><ul id="analysis-observations"></ul><details class="report-detail"><summary>What this analysis cannot establish</summary><ul id="analysis-unavailable"></ul></details></div>
+      <details class="report-detail"><summary>String guidance and teaching sources</summary><h3>Practice checks from violin teachers</h3><p>These are general teaching principles for your selected context, not detected mistakes in this video. A useful arm level depends on the string and where you are in the stroke; there is no universal elbow-angle target.</p><div id="string-advice"></div></details>
       <p>Body-pose AI measures the arm. The feedback summaries use explicit measurements and cited teaching rules. No violin-specific classifier has been trained or validated. Contact analysis still requires the manual tool below, and visible overlap cannot prove physical contact.</p>
     </section>
+    <section class="frame-review history-panel" aria-labelledby="history-title"><h2 id="history-title">Your saved analyses</h2><p>Keep measurements and feedback in your local Bowline database. Your video stays in the browser.</p><div class="review-actions"><button id="save-analysis" type="button" disabled>Save this analysis</button><button id="refresh-history" type="button">Refresh saved analyses</button></div><p id="storage-status" role="status">Checking local database…</p><ul id="analysis-history" aria-label="Saved analyses"></ul></section>
+    <section class="demo-library" aria-labelledby="demo-title">
+      <h2 id="demo-title">See tracking in action</h2>
+      <p>These playing-only excerpts loop with arm tracking drawn directly over the video—no introductions, interviews, or end cards. Watch the markers move, then open a clip in the player above to pause, scrub, and analyze a passage. The model downloads once; video processing stays in your browser.</p>
+      <div class="demo-grid">
+        <article data-inline-demo="jig"><div class="inline-stage"><video muted loop playsinline controls preload="auto" data-source="./media/jig-performance.mp4" poster="./media/jig-tracking-preview.png" aria-label="Looping fiddle performance with live arm tracking"></video><canvas aria-hidden="true"></canvas></div><p data-inline-status aria-live="off">Loading live tracking…</p><h3>Swallowtail Jig</h3><p>Katy Adelson · Irish fiddle performance</p><p>A 74-second playing-only excerpt, with the fade-in and outro removed. Watch the shoulder act as a reference, the elbow bend, and the wrist move with the bowing hand. The line joins those three predictions on every processed frame.</p><button type="button" data-demo="jig">Inspect this performance</button><p><a href="https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm" target="_blank" rel="noopener noreferrer">Original and attribution</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p></article>
+        <article data-inline-demo="stroh"><div class="inline-stage"><video muted loop playsinline controls preload="auto" data-source="./media/stroh-performance.mp4" poster="./media/stroh-tracking-preview.png" aria-label="Looping 720p Stroh violin performance with live arm tracking"></video><canvas aria-hidden="true"></canvas></div><p data-inline-status aria-live="off">Loading live tracking…</p><h3>Stroh violin at St Cecilia’s Hall</h3><p>Luisa Brown · Traditional Bulgarian and Balkan music<br>Video: St Cecilia’s Hall: all things musical instruments</p><p>A 65-second performance excerpt in 720p, with the whole bowing arm in frame. Follow the shoulder, elbow, and wrist as the performer plays a horn-amplified Stroh violin.</p><button type="button" data-demo="stroh">Inspect this performance</button><p><a href="https://commons.wikimedia.org/wiki/File:Stroh_violin_-_St_Cecilia%27s_Hall.webm" target="_blank" rel="noopener noreferrer">Original and attribution</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a></p></article>
+      </div>
+      <p>The fiddle demo is 480p; the museum demo is 720p. Both are CC BY 3.0 copies from Wikimedia Commons, played muted with our live overlay. Creators do not endorse Bowline. These are licensed works, not public-domain footage.</p>
+      <p id="demo-status" role="status">The demos loop above. Select a clip for closer inspection, or choose your own video below.</p>
+    </section>
+    <details class="advanced-tools manual-review-tools"><summary>Advanced: mark bow and string positions</summary>
     <section class="frame-review" aria-labelledby="review-title">
       <h2 id="review-title">Check positions and review technique</h2>
       <p>Pause a clear frame in the inspection player. Mark visible bow hair, the bridge, and one selected string to measure their geometry. Optional arm reference points let you compare the AI positions with your own marks.</p>
@@ -85,6 +81,8 @@
       <p id="review-count"></p><ul id="review-list" aria-label="Saved reviews for this clip"></ul>
       <p>Saved marks reopen only with the same locally identified video and timestamp. Playback or seeking clears unsaved marks so an old annotation cannot follow a new frame. Export a backup before clearing browser data.</p>
     </section>
+    </details>
+    <details class="advanced-tools"><summary>How tracking and feedback work</summary>
     <section class="technical-background" aria-labelledby="technique-title">
       <h2 id="technique-title">Why track a bow stroke?</h2>
       <p>A bow stroke brings together arm movement, bow direction, and where the bow meets the string. Bowline’s goal is to make those relationships visible during playback so you can inspect a moment, compare repetitions, and discuss technique with a teacher.</p>
@@ -102,23 +100,8 @@
       </div>
       <p class="tracking-limit">Video geometry can help describe visible movement. Bow pressure, contact force, muscle tension, and tone quality are not measured by the current system. Cropped or hidden joints can produce missing or misplaced markers—even when the model reports high visibility.</p>
     </section>
-    <section class="catalogue" aria-labelledby="catalogue-title">
-      <h2 id="catalogue-title">Describe a clip</h2>
-      <p>Save a reference before or after choosing a video. Records stay in this browser; export a backup to keep them.</p>
-      <form id="clip-form">
-        <label>Clip title<input name="title" required maxlength="160" placeholder="D major — slow separate bows"></label>
-        <label>Exercise<select name="exercise"><option value="open-strings">Open strings</option><option value="scale-one-octave">One-octave scale</option><option value="scale-multiple-octaves">Multi-octave scale</option><option value="octave-double-stops">Octave double stops</option><option value="other">Other</option></select></label>
-        <label>Source or dataset<input name="source" required maxlength="500" placeholder="Own recording, NCSSM video URL, or VioDat clip ID"></label>
-        <label>Creator / attribution<input name="creator" maxlength="200" placeholder="Performer or publishing organisation"></label>
-        <label>Usage terms<input name="license" required maxlength="300" placeholder="Unknown — needs checking"></label>
-        <label>Camera view<select name="camera"><option value="unknown">Not checked</option><option value="front">Front</option><option value="angled">Angled</option><option value="side">Side</option></select></label>
-        <label class="wide">Notes<textarea name="notes" maxlength="2000" rows="2" placeholder="For example: wrist sometimes leaves the frame"></textarea></label>
-        <div class="wide catalogue-actions"><button type="submit">Save clip record</button><button id="export-records" type="button" disabled>Export records (.json)</button></div>
-      </form>
-      <p id="catalogue-status" role="status">No records yet.</p>
-      <ul id="clip-list" aria-label="Saved clip records"></ul>
-      <p class="hint">These records describe sources. Saving a record does not download a video, grant reuse permission, or train the model.</p>
-    </section>
+    </details>
+
     <footer>Building toward video-based technique and bow–string contact analysis. <span>Video stays local. Tracking downloads a model once enabled.</span></footer>
   </main>
   <script type="module" src="app.js"></script>

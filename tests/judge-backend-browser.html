@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Bowline upload, assessment and storage checks</title><style>iframe{width:1100px;height:900px}pre{white-space:pre-wrap}</style><h1>Integrated assessment checks</h1><pre id="out">Running…</pre><iframe id="app" src="../index.html" title="Bowline under test"></iframe>
+<script type="module">
+const frame=document.getElementById('app'),results=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));let state='failed',savedId;
+const check=(ok,label)=>{if(!ok)throw new Error(label);results.push('PASS '+label);};
+async function wait(fn,label,limit=90000){const start=performance.now();while(!fn()){if(performance.now()-start>limit)throw new Error(typeof label==='function'?label():label);await sleep(100);}}
+try{
+ await wait(()=>frame.contentDocument?.querySelectorAll('.score-flow svg').length===2,'App initialized');let doc=frame.contentDocument,win=frame.contentWindow;const $=id=>doc.getElementById(id);let video=$('video');
+ const jig=await (await fetch('../media/jig-performance.mp4')).blob(),stroh=await (await fetch('../media/stroh-performance.mp4')).blob();
+ async function choose(blob){const transfer=new win.DataTransfer();transfer.items.add(new win.File([blob],'personal-test.mp4',{type:'video/mp4'}));$('upload').files=transfer.files;$('upload').dispatchEvent(new win.Event('change'));await wait(()=>video.readyState>=2&&!$('track').disabled,'Uploaded video decoded');}
+ await wait(()=>$('storage-status').textContent.includes('connected'),'Database connected');
+ check(!doc.querySelector('.manual-review-tools').open,'Manual annotation clutter collapsed by default');
+ check($('video').compareDocumentPosition(doc.querySelector('[data-inline-demo]'))&win.Node.DOCUMENT_POSITION_FOLLOWING,'Personal upload comes before demonstrations');
+ await choose(jig);video.currentTime=10;await wait(()=>!video.seeking,'Seek finished');
+ const form=$('analysis-context');form.elements.namedItem('string').value='D';form.elements.namedItem('exercise').value='scale';form.dispatchEvent(new win.Event('change'));
+ $('analyze-passage').click();await wait(()=>!$('analysis-report').hidden||$('analysis-status').textContent.includes('could not complete'),()=>$('analysis-status').textContent);
+ check(!$('analysis-report').hidden,'Personal file analyzed with actual Full model');
+ check($('track').textContent.includes('Disable'),'Analysis enables visible arm tracking automatically');
+ check($('technique-verdict').textContent==='Review these moments','Assessment requests review instead of claiming correct technique');
+ check($('technique-checks').querySelectorAll('article').length>=5,'Timestamped assessment and abstentions rendered');
+ const jump=$('technique-checks').querySelector('button');check(!!jump,'Evidence has playback jump controls');jump.click();await sleep(250);check(Math.abs(video.currentTime-Number(jump.textContent.replace('View ','').replace('s','')))<.04,'Evidence jump seeks the selected original video');
+ await wait(()=>!$('save-analysis').disabled,'Saving enabled');$('save-analysis').click();await wait(()=>$('storage-status').textContent.includes('Analysis saved locally'),()=>$('storage-status').textContent);
+ const listing=await (await fetch('/api/reviews')).json();const saved=listing.reviews.find(x=>x.source.filename==='personal-test.mp4');savedId=saved.id;check(!!saved,'Actual report persisted to SQLite');
+ const record=(await (await fetch('/api/reviews/'+savedId)).json()).report;check(record.judge.verdict==='review-needed'&&record.samples.length===21&&/^sha256:/.test(record.source.id),'Database retains judge, model evidence, and content identity');check(!record.videoBytes&&!record.images,'Stored report contains no media payload');
+ frame.src='../index.html?history-reload=1';await wait(()=>frame.contentDocument!==doc&&frame.contentDocument?.querySelectorAll('.score-flow svg').length===2,'Reload initialized');doc=frame.contentDocument;win=frame.contentWindow;video=$('video');await wait(()=>$('analysis-history').querySelector('button'),'History persisted after reload');
+ $('analysis-history').querySelector('button').click();await wait(()=>!$('analysis-report').hidden,'Saved report reopened without video');check($('technique-checks').querySelectorAll('article').length>=5,'Saved feedback and evidence restored');
+ $('technique-checks').querySelector('button').click();await sleep(100);check($('analysis-status').textContent.includes('Choose a video'),'No-video evidence jump rejected');
+ await choose(stroh);$('analysis-history').querySelector('button').click();await wait(()=>!$('analysis-report').hidden,'Report opened on different file');const time=video.currentTime;$('technique-checks').querySelector('button').click();await sleep(250);check($('analysis-status').textContent.includes('original video')&&video.currentTime===time,'Same filename with different contents cannot receive old evidence');
+ await choose(jig);$('analysis-history').querySelector('button').click();await wait(()=>!$('analysis-report').hidden,'Original clip report reopened');const restored=$('technique-checks').querySelector('button');restored.click();await sleep(250);check(Math.abs(video.currentTime-Number(restored.textContent.replace('View ','').replace('s','')))<.04,'Original video reselected and evidence synchronized');
+ const row=[...$('analysis-history').children].find(li=>li.textContent.includes('personal-test.mp4'));row.querySelectorAll('button')[1].click();await wait(()=>$('storage-status').textContent.includes('deleted'),'Saved report deletion finished');check((await fetch('/api/reviews/'+savedId)).status===404,'Delete removes persisted report');savedId=null;
+ frame.style.width='390px';await sleep(200);check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+1,'Primary flow fits a narrow viewport');
+ const originalFetch=win.fetch;win.fetch=async function(resource,...args){if(String(resource).startsWith('/api/'))throw new Error('Simulated database outage');return originalFetch.call(this,resource,...args);};$('refresh-history').click();await wait(()=>$('storage-status').textContent.includes('unavailable'),'Database outage reported');check($('save-analysis').disabled&&!$('export-analysis').disabled,'Database outage preserves local analysis export');win.fetch=originalFetch;$('refresh-history').click();await wait(()=>$('storage-status').textContent.includes('connected'),'Database reconnected');check(!$('analyze-passage').disabled,'Analysis remains usable after database recovery');
+ check(!doc.querySelector('.eyebrow')&&!doc.getElementById('motion-toggle'),'No eyebrow headings or decorative pause controls');state='passed';
+}catch(error){results.push('FAIL '+error.stack);}finally{if(savedId)await fetch('/api/reviews/'+savedId,{method:'DELETE'});}
+document.getElementById('out').textContent=results.join('\n');document.title=state;
+if(location.port==='8001')await fetch('/__test_result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state,results})});
+</script></html>

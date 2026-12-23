@@ -1,3 +1,6 @@
+import {assessTechnique} from './technique-judge.js';
+import {setupAnalysisStore} from './analysis-store.js';
+import {identifyVideo} from './video-identity.js';
 import {getPoseDetector} from './pose-model.js';
 import {PASSAGE_POLICY,summarizePassage} from './passage-analysis.js';
 import {practiceChecks,TEACHING_SOURCES} from './technique-knowledge.js';
@@ -22,11 +25,43 @@ export function seekDecodedFrame(video,time,signal){return new Promise((resolve,
   callback=video.requestVideoFrameCallback((now,metadata)=>{presented=metadata.mediaTime;done();});
   video.addEventListener('seeked',onSeek,{once:true});video.addEventListener('error',fail,{once:true});signal.addEventListener('abort',cancel,{once:true});timer=setTimeout(fail,8000);video.currentTime=time;
 });}
-export function setupPassageAnalysis(video){
+export function setupPassageAnalysis(video,{enableTracking}={}){
   const $=id=>document.getElementById(id),form=$('analysis-context'),button=$('analyze-passage'),cancel=$('cancel-analysis'),exportButton=$('export-analysis');
   let controller=null,report=null,version=0;
+  const store=setupAnalysisStore({getReport:()=>report,openReport:saved=>{
+    version++;controller?.abort();controller=null;report=saved;
+    for(const name of ['string','exercise','dynamic','bowRegion'])form.elements.namedItem(name).value=saved.context?.[name]||'';
+    guide(saved.context||{});renderReport();controls();
+  }});
+  function renderReport(){
+    const judgment=report.judge||assessTechnique(report.samples,report.source.width,report.source.height,report.context);
+    $('technique-verdict').textContent=judgment.verdict==='insufficient-evidence'?'Record a clearer passage':'Review these moments';
+    $('technique-checks').replaceChildren();
+    for(const check of judgment.checks){
+      const card=document.createElement('article'),heading=document.createElement('h4'),explanation=document.createElement('p'),next=document.createElement('p');
+      card.className='technique-check';card.dataset.status=check.status;heading.textContent=check.title;
+      explanation.textContent=check.explanation;next.textContent=check.nextStep;card.append(heading,explanation,next);
+      const times=[...(check.evidence?.timestampsSeconds||[]),...(check.evidence?.intervalsSeconds||[]).flat()].filter(Number.isFinite);
+      for(const time of [...new Set(times)].slice(0,6)){
+        const jump=document.createElement('button');jump.type='button';jump.textContent=`View ${time.toFixed(2)}s`;
+        jump.addEventListener('click',async()=>{
+          const selected=$('upload').files[0],currentReport=report,src=video.currentSrc;
+          try{
+            const identity=await identifyVideo(selected);
+            if(report!==currentReport||src!==video.currentSrc)return;
+            if(!currentReport.source.id||identity.id!==currentReport.source.id)throw new Error('Select the original video for this saved report to inspect its evidence.');
+            video.pause();video.currentTime=Math.max(0,Math.min(time,video.duration));video.scrollIntoView({behavior:'auto',block:'center'});
+          }catch(error){$('analysis-status').textContent=error.message;}
+        });card.append(jump);
+      }
+      $('technique-checks').append(card);
+    }
+    $('analysis-summary').textContent=report.status==='measured'?'Motion measured — technique verdict not established':'Insufficient tracking evidence — motion conclusions withheld';
+    $('analysis-range').textContent=`${report.range.startSeconds.toFixed(2)}–${report.range.endSeconds.toFixed(2)}s · intended ${report.context.string} string (your selection) · ${report.quality.usableArmFrames}/${report.quality.sampledFrames} usable arm frames. Sampling coverage is not a positioning-accuracy score.`;
+    list($('analysis-observations'),report.observations);list($('analysis-unavailable'),report.notAssessed);$('analysis-report').hidden=false;
+  }
   const context=()=>Object.fromEntries(['string','exercise','dynamic','bowRegion'].map(name=>[name,form.elements.namedItem(name).value]));
-  const controls=()=>{button.disabled=!!controller||video.readyState<2||!!video.error||!context().string;cancel.disabled=!controller;exportButton.disabled=!report;};
+  const controls=()=>{button.disabled=!!controller||video.readyState<2||!!video.error||!context().string;cancel.disabled=!controller;exportButton.disabled=!report;store.reportChanged();};
   function list(parent,items){parent.replaceChildren();for(const text of items){const li=document.createElement('li');li.textContent=text;parent.append(li);}}
   function guide(ctx){
     $('string-advice').replaceChildren();
@@ -49,7 +84,9 @@ export function setupPassageAnalysis(video){
     const decoder=document.createElement('video');decoder.muted=true;decoder.playsInline=true;decoder.preload='auto';decoder.setAttribute('aria-hidden','true');decoder.className='analysis-decoder';document.body.append(decoder);
     try{
       $('analysis-status').textContent='Loading on-device AI and a separate local decoder. The inspection frame stays in place.';
+      if(enableTracking)await enableTracking();if(signal.aborted)throw abortError();
       const detector=await getPoseDetector();if(signal.aborted)throw abortError();
+      const identity=await identifyVideo($('upload').files[0]);if(signal.aborted)throw abortError();
       decoder.src=src;await loaded(decoder,signal);
       const canvas=document.createElement('canvas');canvas.width=decoder.videoWidth;canvas.height=decoder.videoHeight;const drawing=canvas.getContext('2d');
       const intervals=Math.floor((end-start)*PASSAGE_POLICY.samplesPerSecond),samples=[];
@@ -63,11 +100,10 @@ export function setupPassageAnalysis(video){
         await new Promise(resolve=>setTimeout(resolve,0));
       }
       if(signal.aborted||run!==version)return;
-      report={schemaVersion:1,type:'bowline-passage-analysis',createdAt:new Date().toISOString(),model:detector.bowlineModelInfo,source:{filename:$('filename').textContent,width:canvas.width,height:canvas.height,durationSeconds:video.duration},range:{requestedStartSeconds:start,requestedEndSeconds:start+intervals/PASSAGE_POLICY.samplesPerSecond,startSeconds:samples[0].timestampSeconds,endSeconds:samples.at(-1).timestampSeconds},...summarizePassage(samples,canvas.width,canvas.height,ctx),samples};
-      $('analysis-summary').textContent=report.status==='measured'?'Motion measured — technique verdict not established':'Insufficient tracking evidence — motion conclusions withheld';
-      $('analysis-range').textContent=`${report.range.startSeconds.toFixed(2)}–${report.range.endSeconds.toFixed(2)}s · intended ${ctx.string} string (your selection) · ${report.quality.usableArmFrames}/${report.quality.sampledFrames} usable arm frames. Sampling coverage is not a positioning-accuracy score.`;
-      list($('analysis-observations'),report.observations);list($('analysis-unavailable'),report.notAssessed);$('analysis-report').hidden=false;
-      $('analysis-status').textContent='Analysis complete. No video or frames were uploaded. Export to keep this report; changing video/context clears it.';
+      report={schemaVersion:1,type:'bowline-passage-analysis',createdAt:new Date().toISOString(),model:detector.bowlineModelInfo,source:{...identity,width:canvas.width,height:canvas.height,durationSeconds:video.duration},range:{requestedStartSeconds:start,requestedEndSeconds:start+intervals/PASSAGE_POLICY.samplesPerSecond,startSeconds:samples[0].timestampSeconds,endSeconds:samples.at(-1).timestampSeconds},...summarizePassage(samples,canvas.width,canvas.height,ctx),samples};
+      report.judge=assessTechnique(samples,canvas.width,canvas.height,ctx);
+      renderReport();
+      $('analysis-status').textContent='Analysis complete. No video or frames were uploaded. Save to your local database or export to keep this report.';
     }catch(error){if(run===version){report=null;$('analysis-status').textContent=error.name==='AbortError'?'Analysis cancelled.':`Analysis could not complete: ${error.message}`;}}
     finally{decoder.pause();decoder.removeAttribute('src');decoder.load();decoder.remove();if(run===version){controller=null;controls();}}
   });

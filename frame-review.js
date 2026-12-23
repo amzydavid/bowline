@@ -1,3 +1,4 @@
+import {identifyVideo} from './video-identity.js';
 import {REVIEW_POINTS,inImage,pointFromClient,measureInstrument,compareToTargets,armReferenceErrors} from './review-geometry.js';
 
 const STORAGE_KEY='bowline.reviewed-frames.v1';
@@ -115,10 +116,9 @@ export function setupFrameReview(video,overlay) {
     const version=++sourceVersion;source=null;invalidate('Video changed. Start a new frame review.');form.reset();renderList();
     message.textContent='Identifying this video locally…';
     try{
-      const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+      const identity=await identifyVideo(file);
       if(version!==sourceVersion)return;
-      const id=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
-      source={id:`sha256:${id}`,filename:file.name,sizeBytes:file.size};
+      source=identity;
       message.textContent='Pause on a clear frame, then mark the bow and instrument. Video identification stays local.';renderList();
     }catch{if(version===sourceVersion)message.textContent='Could not identify this video; frame review is unavailable for this selection.';}
   });

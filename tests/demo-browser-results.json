@@ -26,9 +26,6 @@
     "PASS jig: narrow layout alignment",
     "PASS jig: wide layout alignment",
     "PASS jig: hide markers clears canvas",
-    "PASS jig: capture paused pose",
-    "PASS jig: captured/exported pose identifies the actual Full model",
-    "PASS jig: exported pose includes confidence policy",
     "PASS stroh: real video decoded",
     "PASS stroh: only the prepared playing segment is loaded",
     "PASS stroh: inspection player loops demo",
@@ -42,9 +39,7 @@
     "PASS stroh: narrow layout alignment",
     "PASS stroh: wide layout alignment",
     "PASS stroh: hide markers clears canvas",
-    "PASS stroh: capture paused pose",
-    "PASS stroh: captured/exported pose identifies the actual Full model",
-    "PASS stroh: exported pose includes confidence policy",
+    "PASS Duplicate raw-pose and catalogue controls removed",
     "PASS No eyebrow headings"
   ]
 }

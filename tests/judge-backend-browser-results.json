@@ -1,0 +1,25 @@
+{
+  "state": "passed",
+  "results": [
+    "PASS Manual annotation clutter collapsed by default",
+    "PASS Personal upload comes before demonstrations",
+    "PASS Personal file analyzed with actual Full model",
+    "PASS Analysis enables visible arm tracking automatically",
+    "PASS Assessment requests review instead of claiming correct technique",
+    "PASS Timestamped assessment and abstentions rendered",
+    "PASS Evidence has playback jump controls",
+    "PASS Evidence jump seeks the selected original video",
+    "PASS Actual report persisted to SQLite",
+    "PASS Database retains judge, model evidence, and content identity",
+    "PASS Stored report contains no media payload",
+    "PASS Saved feedback and evidence restored",
+    "PASS No-video evidence jump rejected",
+    "PASS Same filename with different contents cannot receive old evidence",
+    "PASS Original video reselected and evidence synchronized",
+    "PASS Delete removes persisted report",
+    "PASS Primary flow fits a narrow viewport",
+    "PASS Database outage preserves local analysis export",
+    "PASS Analysis remains usable after database recovery",
+    "PASS No eyebrow headings or decorative pause controls"
+  ]
+}

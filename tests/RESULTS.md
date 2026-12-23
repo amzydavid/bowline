@@ -1,5 +1,17 @@
 # Verification
 
+## Upload-first assessment and SQLite history — December 23, 2026
+
+Integrated the three agents’ interface, local backend, and evidence-review work. Unit checks passed for timestamped elbow extrema, explicit tracking/temporal gaps, short/duplicate/degenerate evidence withholding, passage geometry, and explicit abstention from unsupported correctness claims. JavaScript syntax, unique HTML IDs, and whitespace checks passed.
+
+Four Python backend test groups passed: report save/list/get/delete, invalid and cross-origin requests, private static paths, and host/payload/depth/numeric limits. SQLite persistence is isolated from private video bytes, and data/ remains excluded from Git and static serving. The backend is loopback-only and has no production multiuser authentication.
+
+Real-time Chrome integration checks use personal-file selection through the same File input as a user, actual Full inference, automatic overlay activation, timestamped evidence seeking, database save/reopen after reload/delete, and exact-source verification. A different video with the same filename cannot receive the old evidence. All 20 end-to-end checks passed, including database-outage fallback and recovery. The saved report contains model predictions and content identity, not media payloads. Results are in judge-backend-browser-results.json.
+
+The passage, live-demo, and retained advanced frame-review browser suites passed again. Duplicate raw-pose/catalogue UI and startup calls were retired; their original modules/tests are retained as legacy reference and old browser records are not deleted. Upload and analysis precede demonstrations, advanced marking is collapsed, desktop layout was visually inspected, and narrow-layout checks passed.
+
+The assessment verdict remains review-needed or insufficient-evidence. This is timestamped evidence review, not a trained proper/improper violin-technique classifier. No teacher-accuracy validation, new model training, automatic physical contact assessment, or public deployment is claimed.
+
 ## Automatic passage analysis and sourced string guidance
 
 Unit checks passed for projected elbow ranges, shoulder-normalized wrist spread, explicit user-selected context, linked G/D/A/E guidance, and evidence withholding on missing, duplicate, short, low-confidence, or degenerate samples. Syntax, unique HTML IDs, and whitespace checks passed.

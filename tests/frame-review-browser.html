@@ -12,7 +12,7 @@ try{
  let $=id=>doc.getElementById(id),video=$('video');
  async function select(clip){doc.querySelector(`[data-demo="${clip}"]`).click();await wait(()=>$('demo-status').textContent.includes('playing muted'),'Demo loaded');video.pause();await wait(()=>!$('review-begin').disabled,'Local video identity available');}
  async function seek(t){video.currentTime=t;await wait(()=>!video.seeking,'Seek finished');await sleep(250);}
- await select('jig');await seek(10);$('review-begin').click();
+ await select('jig');doc.querySelector('.manual-review-tools').open=true;await seek(10);$('review-begin').click();
  const canvas=$('review-canvas');check(canvas.classList.contains('is-editing'),'Paused-frame annotation enabled');
  const points=[[.2,.5],[.8,.5],[.2,.75],[.8,.75],[.5,.75],[.5,.25],[.3,.3],[.3,.5],[.5,.5]];
  for(const [x,y] of points){const r=canvas.getBoundingClientRect();canvas.dispatchEvent(new win.PointerEvent('pointerdown',{bubbles:true,clientX:r.left+x*r.width,clientY:r.top+y*r.height}));}

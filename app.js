@@ -1,6 +1,4 @@
 import { VideoOverlay } from './video-overlay.js';
-import { setupCatalogue } from './clip-catalogue.js';
-import { setupPoseSamples } from './pose-samples.js';
 import { armMetrics } from './arm-metrics.js';
 import { setupDemoClips } from './demo-clips.js';
 import { setupHeroScore } from './hero-score.js';
@@ -8,7 +6,6 @@ import { getPoseDetector } from './pose-model.js';
 import { setupInlineDemos } from './inline-demos.js';
 import { setupFrameReview } from './frame-review.js';
 import { setupPassageAnalysis } from './analyze-video.js';
-setupCatalogue();
 setupHeroScore(document.getElementById('hero-score'));
 setupInlineDemos();
 const $ = id => document.getElementById(id);
@@ -24,9 +21,8 @@ function updateMetrics() {
   $('elbow-angle').textContent = metrics.elbowAngle === null ? '—' : `${Math.round(metrics.elbowAngle)}°`;
   $('wrist-position').textContent = metrics.wrist ? `${Math.round(metrics.wrist.x * 100)}%, ${Math.round(metrics.wrist.y * 100)}%` : '—';
 }
-setupPoseSamples(video, overlay);
 setupFrameReview(video, overlay);
-setupPassageAnalysis(video);
+setupPassageAnalysis(video,{enableTracking});
 let objectURL;
 let detector;
 let enabled = false;

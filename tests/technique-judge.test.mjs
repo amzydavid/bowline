@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {assessTechnique} from '../technique-judge.js';
+const samples=Array.from({length:21},(_,i)=>{const points=[];points[11]={x:.3,y:.2,visibility:1};points[12]={x:.5,y:.2,visibility:1};points[14]={x:.5,y:.5,visibility:1};points[16]={x:.6+i*.005,y:.6,visibility:1};return {timestampSeconds:i/4,points};});
+const context={string:'D',exercise:'open-string'};
+let r=assessTechnique(samples,1000,500,context);
+assert.equal(r.verdict,'review-needed');assert.ok(r.limits[0].includes('does not mean a playing fault'));
+const elbow=r.checks.find(c=>c.id==='elbow-motion');assert.equal(elbow.evidence.timestampsSeconds.length,2);assert.ok(elbow.evidence.timestampsSeconds.every(t=>samples.some(s=>s.timestampSeconds===t)));
+assert.ok(r.checks.find(c=>c.id==='contact').status==='not-assessed');assert.ok(!('score' in r));
+assert.equal(assessTechnique([],1000,500,context).verdict,'insufficient-evidence');
+assert.equal(assessTechnique(Array(21).fill(samples[0]),1000,500,context).verdict,'insufficient-evidence');
+assert.equal(assessTechnique(samples.slice(0,5),1000,500,context).verdict,'insufficient-evidence');
+const gaps=samples.map((s,i)=>i===4?{...s,points:[]}:s);r=assessTechnique(gaps,1000,500,context);assert.equal(r.verdict,'review-needed');assert.deepEqual(r.checks[0].evidence.timestampsSeconds,[1]);
+const temporal=samples.filter((s,i)=>i<5||i>9);assert.ok(assessTechnique(temporal,1000,500,context).checks.some(c=>c.id==='temporal-gaps'));
+const degenerate=samples.map(s=>({...s,points:s.points.map((p,i)=>i===16?s.points[14]:p)}));assert.equal(assessTechnique(degenerate,1000,500,context).verdict,'insufficient-evidence');
+console.log('PASS technique judge: evidence timestamps, quality/temporal/degenerate gates, explicit abstention, no unsupported correctness verdict');
