@@ -36,3 +36,9 @@ bowline-reviewed-frames*.json
 media/*.download
 
 bowline-analysis*.json
+
+# Published captioned product walkthrough (not personal uploads)
+!media/bowline-quickstart.mp4
+
+# Temporary browser recording and lossless intermediate poster
+media/bowline-quickstart.png

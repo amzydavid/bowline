@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Walkthrough playback checks</title><style>iframe{width:1100px;height:900px}pre{white-space:pre-wrap}</style><h1>Walkthrough checks</h1><pre id="out">Running…</pre><iframe id="app" src="../index.html" title="Bowline under test"></iframe>
+<script type="module">
+const frame=document.getElementById('app'),results=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));let state='failed';
+const check=(ok,label)=>{if(!ok)throw new Error(label);results.push('PASS '+label);};
+async function wait(fn,label,limit=60000){const start=performance.now();while(!fn()){if(performance.now()-start>limit)throw new Error(label);await sleep(100);}}
+try{
+ await wait(()=>frame.contentDocument?.getElementById('quickstart-video'),'Walkthrough markup available');const doc=frame.contentDocument,win=frame.contentWindow,video=doc.getElementById('quickstart-video');
+ check(!!(doc.querySelector('.quickstart-tour').compareDocumentPosition(doc.getElementById('practice-workspace'))&win.Node.DOCUMENT_POSITION_FOLLOWING),'Walkthrough precedes the upload workspace');
+ check(video.controls&&video.playsInline&&!video.autoplay&&!video.loop,'Functional playback controls without autoplay or looping');
+ await wait(()=>video.readyState>=2,'Published video decodes');check(Math.abs(video.duration-40)<.1,'Duration is forty seconds');check(video.videoWidth===1280&&video.videoHeight===800,'Readable 1280 by 800 video');
+ check(video.paused,'Video waits for the user to press play');await video.play();await sleep(500);check(video.currentTime>.1,'Playback advances');video.pause();const t=video.currentTime;await sleep(200);check(video.currentTime===t,'Pause holds its frame');
+ for(const time of [17,33,5]){video.currentTime=time;await wait(()=>!video.seeking,'Seek decoded');check(Math.abs(video.currentTime-time)<.1,'Seek works at '+time+' seconds');}
+ const track=video.querySelector('track');track.track.mode='hidden';await wait(()=>track.track.cues?.length===9,'Accessible caption cues loaded');check(track.track.cues[8].endTime===40,'Captions cover the full walkthrough');
+ check(doc.querySelector('.quickstart-transcript ol').children.length===9,'Text transcript is available');check(doc.querySelector('.quickstart-credit').textContent.includes('Katy Adelson')&&doc.querySelector('.quickstart-credit a[href*="creativecommons"]'),'Licensed sample attribution accompanies the video');
+ doc.querySelector('.quickstart-copy>a').click();check(win.location.hash==='#practice-workspace','Try it link leads to the upload controls');
+ frame.style.width='390px';await sleep(250);check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth+1,'Walkthrough fits a phone-width layout');
+ const mq=win.matchMedia('(prefers-reduced-motion: reduce)');check(!video.autoplay,'Reduced-motion users are not forced into video playback');
+ check(!doc.querySelector('.eyebrow')&&!doc.getElementById('motion-toggle'),'No eyebrow headings or decorative animation pause control');state='passed';
+}catch(error){results.push('FAIL '+error.stack);}
+document.getElementById('out').textContent=results.join('\n');document.title=state;
+if(location.port==='8001')await fetch('/__test_result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({state,results})});
+</script></html>

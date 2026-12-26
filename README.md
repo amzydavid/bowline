@@ -24,6 +24,14 @@ For a fresh clone, restore the optional licensed demos with `python3 scripts/dow
 
 The short teaching checks are collapsed under **String guidance and teaching sources**. Advanced manual instrument annotation remains available for reviewed bow-hair, bridge, and string marks; it does not run automatically. The duplicate raw-pose sampler and descriptive catalogue were removed from the interface and startup path. Their old source modules, tests, and existing browser-storage data are retained for compatibility/reference; the app no longer loads them.
 
+## Forty-second walkthrough
+
+The first section of the page contains a real, captioned screen-recording tour. It shows selecting the licensed Jig sample as a local file, playback and seeking, intended context, actual analysis (sped up), feedback meanings, timestamp jumps, saved history/export, and the optional teacher-reference/manual-review tools. The film is silent, click-to-play, seekable, and includes English captions, a text transcript, and sample attribution. It does not imply that the app produces validated overall technique grades.
+
+Published assets: `media/bowline-quickstart.mp4`, `media/bowline-quickstart.jpg`, `media/bowline-quickstart.vtt`, and the scene manifest. These are versioned so the guide works even on a checkout without the large sample-video assets.
+
+To reproduce the recording on this Mac, use `python3 scripts/record-walkthrough.py` with Chrome installed and the local sample restored, then `python3 scripts/finish-walkthrough.py` with optional PyAV installed. The recorder uses a temporary profile/database and local port 8002 and a temporary Chrome debugging port; it does not read personal saved reports. It caches captured frames under the system temporary directory for `python3 scripts/record-walkthrough.py --render-only` retries. Asset preparation is optional and is not needed to run the site. `tests/walkthrough-browser.html` checks decoding, duration, play/pause/seeking, caption cues, source credit, upload navigation, and narrow layout.
+
 ## What the assessment can establish
 
 MediaPipe Pose Landmarker **Full**, versioned through `pose-config.js`, estimates anatomical right shoulder, elbow, and wrist. `pose-quality.js` withholds uncertain/off-image points. IMAGE mode supports arbitrary seeks and sharing a detector across videos. No hidden smoothing invents replacement points.

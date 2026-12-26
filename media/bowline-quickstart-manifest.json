@@ -1,0 +1,61 @@
+{
+  "duration": 40,
+  "scenes": [
+    {
+      "id": "upload",
+      "seconds": 4,
+      "title": "Choose your clip",
+      "caption": "Click Choose a video and select a local MP4 or WebM. Your video stays in the browser."
+    },
+    {
+      "id": "play",
+      "seconds": 4,
+      "title": "Play, pause, and scrub",
+      "caption": "Use the timeline to find a clear passage. Keep your shoulder, elbow, and wrist visible."
+    },
+    {
+      "id": "context",
+      "seconds": 4,
+      "title": "Tell Bowline what you intended",
+      "caption": "Choose your intended string and exercise. The string is your selection, not something the AI recognizes."
+    },
+    {
+      "id": "analyze",
+      "seconds": 5,
+      "title": "Analyze five seconds",
+      "caption": "Bowline samples the passage and adds arm tracking. Analysis is sped up here; uncertain points are withheld."
+    },
+    {
+      "id": "feedback",
+      "seconds": 6,
+      "title": "Understand the feedback",
+      "caption": "Movement facts describe the video. Review means inspect the evidence. Not assessed means no reliable judgment."
+    },
+    {
+      "id": "evidence",
+      "seconds": 4,
+      "title": "Go straight to the evidence",
+      "caption": "Click a timestamp to revisit its original frame. Movement measurements are not an overall technique pass."
+    },
+    {
+      "id": "save",
+      "seconds": 5,
+      "title": "Save, reopen, or export",
+      "caption": "Save a report to your local database, reopen it from history, or export JSON for a backup. Video is not stored."
+    },
+    {
+      "id": "reference",
+      "seconds": 5,
+      "title": "Compare only with a suitable reference",
+      "caption": "An optional teacher-supplied range checks elbow angle only. No suitable range means no reference grade."
+    },
+    {
+      "id": "advanced",
+      "seconds": 3,
+      "title": "Use manual review when you need it",
+      "caption": "Advanced tools let you mark bow and string positions for review. Automatic arm analysis needs no manual dots."
+    }
+  ],
+  "note": "Recorded actual local UI with a licensed silent sample. Analysis timing compressed; reference fields deliberately blank.",
+  "sample": "Katy Adelson \u2014 Swallowtail Jig (CC BY 3.0)"
+}

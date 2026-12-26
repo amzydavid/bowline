@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Choose your clip. Click Choose a video and select a local MP4 or WebM. Your video stays in the browser.
+
+00:00:04.000 --> 00:00:08.000
+Play, pause, and scrub. Use the timeline to find a clear passage. Keep your shoulder, elbow, and wrist visible.
+
+00:00:08.000 --> 00:00:12.000
+Tell Bowline what you intended. Choose your intended string and exercise. The string is your selection, not something the AI recognizes.
+
+00:00:12.000 --> 00:00:17.000
+Analyze five seconds. Bowline samples the passage and adds arm tracking. Analysis is sped up here; uncertain points are withheld.
+
+00:00:17.000 --> 00:00:23.000
+Understand the feedback. Movement facts describe the video. Review means inspect the evidence. Not assessed means no reliable judgment.
+
+00:00:23.000 --> 00:00:27.000
+Go straight to the evidence. Click a timestamp to revisit its original frame. Movement measurements are not an overall technique pass.
+
+00:00:27.000 --> 00:00:32.000
+Save, reopen, or export. Save a report to your local database, reopen it from history, or export JSON for a backup. Video is not stored.
+
+00:00:32.000 --> 00:00:37.000
+Compare only with a suitable reference. An optional teacher-supplied range checks elbow angle only. No suitable range means no reference grade.
+
+00:00:37.000 --> 00:00:40.000
+Use manual review when you need it. Advanced tools let you mark bow and string positions for review. Automatic arm analysis needs no manual dots.

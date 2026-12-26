@@ -9,3 +9,5 @@ The API exposes health, list/create reviews, and fetch/delete a review by UUID. 
 This server intentionally binds only to 127.0.0.1. It has no user accounts or authorization system and must not be exposed publicly. Writes require a matching local Host and, when supplied, Origin. Dotfiles, the data directory, directory listings, and paths escaping the project are not served. This is local development persistence, not a production multiuser service.
 
 Run `python3 -m unittest discover -s tests -p test_server.py` for API checks.
+
+Public MP4 and WebM responses support HTTP byte ranges for native playback/seeking, including bounded and suffix ranges. Private-path and local-host checks run before range serving. Invalid/multiple/out-of-bounds ranges receive HTTP 416.

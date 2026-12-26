@@ -2,6 +2,8 @@
 import argparse
 import json
 import math
+import mimetypes
+import re
 import sqlite3
 import uuid
 from datetime import datetime, timezone
@@ -59,6 +61,37 @@ class Handler(SimpleHTTPRequestHandler):
         host=self.headers.get('Host','')
         origin=self.headers.get('Origin')
         return host in (f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}') and (origin is None or origin in (f'http://{host}',)) and self.headers.get('Sec-Fetch-Site') not in ('cross-site',)
+    def send_video(self,target):
+        size=target.stat().st_size;start=0;end=size-1;partial=False
+        value=self.headers.get('Range')
+        if value:
+            match=re.fullmatch(r'bytes=(\d*)-(\d*)',value.strip())
+            try:
+                if not match or not any(match.groups()): raise ValueError()
+                first,last=match.groups()
+                if first:start=int(first);end=min(int(last),size-1) if last else size-1
+                else:
+                    suffix=int(last)
+                    if suffix<=0: raise ValueError()
+                    start=max(0,size-suffix)
+                if start>=size or start>end: raise ValueError()
+                partial=True
+            except ValueError:
+                self.send_response(416);self.send_header('Content-Range',f'bytes */{size}');self.send_header('Content-Length','0');self.end_headers();return
+        self.send_response(206 if partial else 200)
+        self.send_header('Content-Type',mimetypes.guess_type(str(target))[0] or 'application/octet-stream')
+        self.send_header('Accept-Ranges','bytes');self.send_header('Content-Length',str(end-start+1))
+        self.send_header('Last-Modified',self.date_time_string(target.stat().st_mtime))
+        if partial:self.send_header('Content-Range',f'bytes {start}-{end}/{size}')
+        self.end_headers()
+        try:
+            with target.open('rb') as source:
+                source.seek(start);remaining=end-start+1
+                while remaining:
+                    chunk=source.read(min(65536,remaining))
+                    if not chunk:break
+                    self.wfile.write(chunk);remaining-=len(chunk)
+        except (BrokenPipeError,ConnectionResetError):pass
     def do_GET(self):
         if self.headers.get('Host','') not in (f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'):
             return self.reply(403,{'error':'Local host required'})
@@ -74,6 +107,7 @@ class Handler(SimpleHTTPRequestHandler):
         decoded=unquote(route)
         target=(ROOT/decoded.lstrip('/')).resolve()
         if not target.is_relative_to(ROOT) or any(p.startswith('.') or p=='data' for p in (*Path(decoded).parts,*target.relative_to(ROOT).parts)) or target.is_dir() and decoded!='/': return self.reply(403,{'error':'Private path'})
+        if target.is_file() and target.suffix.lower() in ('.mp4','.webm'):return self.send_video(target)
         if target.is_dir(): self.path='/index.html'
         return super().do_GET()
     def do_HEAD(self):

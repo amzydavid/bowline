@@ -1,5 +1,15 @@
 # Verification
 
+## Foreground captioned walkthrough — December 25, 2026
+
+Created a real screen-recorded, 40-second walkthrough from an isolated Bowline session using the existing licensed Swallowtail Jig sample. It demonstrates the local file-input path, play/pause/scrubbing, intended context, actual 61-frame analysis (timing compressed), feedback meanings, evidence jumps, actual SQLite save/reopen, export location, and the optional blank teacher-reference/manual-review controls. No fabricated positive grade, teacher approval, audio, or background music was added. Burned captions, nine VTT cues, a text transcript, and source/license attribution accompany the film.
+
+PyAV inspection confirmed H.264, 1280×800, 24 fps, exactly 960 frames / 40 seconds, and no audio stream. Exact-time frames from the upload, feedback, history, reference, and advanced-review scenes were visually inspected. The MP4 uses fast-start metadata. Published video/poster/captions are versioned; the raw browser recording and captured frames are build intermediates.
+
+Seventeen actual-browser checks passed for foreground ordering, native controls, click-to-play behavior, duration/dimensions, playback/pause, seeks to 17/33/5 seconds, complete caption timing, transcript and attribution, upload navigation, narrow layout, and interface motion rules. Results are in walkthrough-browser-results.json.
+
+The first playback test exposed the static server’s missing byte-range support. Public MP4/WebM GETs now support bounded single ranges and suffix ranges, with private-path checks retained and invalid/multiple/out-of-bounds ranges rejected. Five backend test groups passed, including exact prefix/middle/suffix bytes and 416 responses. This change makes native tutorial scrubbing reliable without fetching the whole file into a script.
+
 ## Conditional reference grading and denser evidence — December 25, 2026
 
 Added a separately scoped projected-elbow reference comparison for slow single-string middle-bow practice. No range or coordinate tolerance is supplied by default. Within-reference, sustained same-side outside-reference, boundary-overlap review, isolated/alternating excursions, and explicit abstention cases passed deterministic unit checks. Exhaustive corner perturbations of six joint coordinates at several known angles remained inside the computed sensitivity intervals. These are geometric/rule tests, not measurements of AI localization error or teacher agreement.

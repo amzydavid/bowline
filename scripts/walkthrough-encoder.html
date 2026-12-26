@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Bowline walkthrough renderer</title><canvas id="film" width="1280" height="800"></canvas><p id="state">Preparing…</p><script type="module">
+window.addEventListener('error',event=>{fetch('/__studio/error',{method:'POST',body:String(event.error||event.message)})});window.addEventListener('unhandledrejection',event=>{fetch('/__studio/error',{method:'POST',body:String(event.reason)})});
+const manifest=await(await fetch('/__studio/manifest')).json(),canvas=document.getElementById('film'),ctx=canvas.getContext('2d'),state=document.getElementById('state');
+const images=await Promise.all(manifest.frames.map(frame=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='/__studio/frames/'+frame.file;})));
+function wrap(text,x,y,width,lineHeight){let line='';for(const word of text.split(' ')){const candidate=line?line+' '+word:word;if(ctx.measureText(candidate).width>width&&line){ctx.fillText(line,x,y);line=word;y+=lineHeight;}else line=candidate;}ctx.fillText(line,x,y);}
+function draw(scene,progress,elapsed,titleOverride){
+ const candidates=manifest.frames.map((f,i)=>({...f,index:i})).filter(f=>f.scene===scene.id),frame=candidates[Math.min(candidates.length-1,Math.max(0,Math.floor(progress*candidates.length)))];
+ ctx.fillStyle='#000';ctx.fillRect(0,0,1280,800);ctx.drawImage(images[frame.index],0,0,1280,800);
+ const grad=ctx.createLinearGradient(0,620,0,800);grad.addColorStop(0,'rgba(5,5,8,0)');grad.addColorStop(.2,'rgba(5,5,8,.98)');grad.addColorStop(1,'#050508');ctx.fillStyle=grad;ctx.fillRect(0,620,1280,180);
+ ctx.fillStyle='#c6b2ff';ctx.font='bold 29px monospace';ctx.fillText(titleOverride||scene.title,36,681);
+ ctx.fillStyle='#fff';ctx.font='21px monospace';wrap(titleOverride?'Upload a clip, inspect the evidence, and save your progress.':scene.caption,36,718,1195,27);
+ ctx.fillStyle='#b3adbd';ctx.font='13px monospace';ctx.fillText('Sample: Katy Adelson · Swallowtail Jig · CC BY 3.0 · muted / edited · no endorsement',36,778);
+ ctx.fillStyle='#b7a1ff';ctx.fillRect(0,797,1280*elapsed/manifest.duration,3);
+}
+const preview=manifest.scenes.find(s=>s.id==='play');draw(preview,.4,0,'How to use Bowline · 40 seconds');
+await fetch('/__studio/poster',{method:'POST',body:await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))});
+const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8'].find(type=>MediaRecorder.isTypeSupported(type));if(!mime)throw new Error('This Chrome cannot encode the walkthrough.');
+const stream=canvas.captureStream(24),chunks=[],recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:520000});
+recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
+const stopped=new Promise(resolve=>recorder.onstop=resolve);recorder.start(1000);
+let previous=0;for(const scene of manifest.scenes){const start=performance.now();await new Promise(resolve=>{function tick(now){const progress=Math.max(0,Math.min(1,(now-start)/(scene.seconds*1000)));draw(scene,progress,previous+scene.seconds*progress);if(progress<1)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});previous+=scene.seconds;state.textContent=`Rendered ${previous}/${manifest.duration}s`;}
+recorder.stop();await stopped;stream.getTracks().forEach(track=>track.stop());const blob=new Blob(chunks,{type:'video/webm'});await fetch('/__studio/rendered',{method:'POST',body:blob});state.textContent='Complete';document.title='COMPLETE';
+</script></html>

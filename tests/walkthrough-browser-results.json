@@ -1,0 +1,22 @@
+{
+  "state": "passed",
+  "results": [
+    "PASS Walkthrough precedes the upload workspace",
+    "PASS Functional playback controls without autoplay or looping",
+    "PASS Duration is forty seconds",
+    "PASS Readable 1280 by 800 video",
+    "PASS Video waits for the user to press play",
+    "PASS Playback advances",
+    "PASS Pause holds its frame",
+    "PASS Seek works at 17 seconds",
+    "PASS Seek works at 33 seconds",
+    "PASS Seek works at 5 seconds",
+    "PASS Captions cover the full walkthrough",
+    "PASS Text transcript is available",
+    "PASS Licensed sample attribution accompanies the video",
+    "PASS Try it link leads to the upload controls",
+    "PASS Walkthrough fits a phone-width layout",
+    "PASS Reduced-motion users are not forced into video playback",
+    "PASS No eyebrow headings or decorative animation pause control"
+  ]
+}
