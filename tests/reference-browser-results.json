@@ -1,0 +1,18 @@
+{
+  "state": "passed",
+  "results": [
+    "PASS No invented correct range or coordinate-error default",
+    "PASS Actual video analysis completes with reference settings",
+    "PASS Unsupported scale context withholds reference grading",
+    "PASS 61 single-person decoded samples with explicit person count",
+    "PASS Model provenance records multi-person detection configuration",
+    "PASS Versioned assessment exports an explicit abstention",
+    "PASS Reference assumptions and context retained in export",
+    "PASS SQLite retains the abstention and dense evidence",
+    "PASS History restores reference values but requires fresh approval before a new comparison",
+    "PASS Editing reference limits clears approval and invalidates the previous result",
+    "PASS Expanded reference settings fit a narrow viewport",
+    "PASS Actual model can detect two visible copies of the player",
+    "PASS Selecting a video never transfers reference approval"
+  ]
+}

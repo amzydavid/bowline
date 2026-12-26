@@ -1,3 +1,5 @@
+import {collectPoseEvidence} from './pose-evidence.js';
+import {gradeAgainstReference} from './reference-grading.js';
 import {summarizePassage} from './passage-analysis.js';
 import {armMetrics} from './arm-metrics.js';
 import {pointIsUsable} from './pose-quality.js';
@@ -7,12 +9,11 @@ export function assessTechnique(samples,width,height,context={}) {
   const summary=summarizePassage(samples,width,height,context);
   const checks=[];
   const add=(id,title,status,evidence,explanation,nextStep)=>checks.push({id,title,status,evidence,explanation,nextStep});
-  const unique=new Map();
-  for(const sample of samples)if(Number.isFinite(sample?.timestampSeconds)&&sample.timestampSeconds>=0)unique.set(sample.timestampSeconds,sample);
-  const frames=[...unique.values()].sort((a,b)=>a.timestampSeconds-b.timestampSeconds);
-  const valid=frames.filter(s=>[12,14,16].every(i=>pointIsUsable(s.points?.[i]))&&[[12,14],[14,16]].every(([a,b])=>Math.hypot((s.points[a].x-s.points[b].x)*width,(s.points[a].y-s.points[b].y)*height)>=4));
+  const evidence=collectPoseEvidence(samples,width,height),{frames,valid}=evidence;
   const validTimes=new Set(valid.map(s=>s.timestampSeconds));
   const missing=frames.filter(s=>!validTimes.has(s.timestampSeconds));
+  if(evidence.ambiguousTimestamps.length)add('multiple-people','More than one person detected','insufficient-evidence',{timestampsSeconds:evidence.ambiguousTimestamps},'The model cannot reliably assign this passage to one player.','Record one player at a time; no reference grade is produced.');
+  if(evidence.conflictingTimestamps.length)add('conflicting-evidence','Conflicting estimates for the same frame','insufficient-evidence',{timestampsSeconds:evidence.conflictingTimestamps},'Duplicate timestamps contain different landmark evidence.','Analyze the original clip again.');
   add('tracking','Can the arm be assessed?',summary.status==='measured'?(missing.length?'review':'observed'):'insufficient-evidence',
     {usableFrames:summary.quality.usableArmFrames,totalFrames:summary.quality.sampledFrames,unit:'sampled frames',timestampsSeconds:missing.map(s=>s.timestampSeconds)},
     missing.length?'Some arm estimates are missing or uncertain. This is a tracking issue, not a playing fault.':'Coverage describes visible model estimates, not their verified accuracy.',
@@ -26,5 +27,5 @@ export function assessTechnique(samples,width,height,context={}) {
   }
   add('string-context','String and exercise context',context.string?'observed':'insufficient-evidence',{string:context.string||null,exercise:context.exercise||null,origin:'user-selected',timestampsSeconds:[]},'The pose model does not identify which string is sounding. G/D/A/E arm-level advice is general guidance, not a detected mistake.','Choose the intended string and exercise; use audio and the visible bow to verify them.');
   for(const [id,title] of [['contact','Bow alignment and string contact'],['tone','Tone, pressure, and tension']])add(id,title,'not-assessed',{timestampsSeconds:[]},id==='contact'?'Body landmarks do not locate bow hair, bridge, or strings.':'Body landmark positions do not measure force, muscle tension, or sound quality.',id==='contact'?'Use a clear instrument close-up and reviewed instrument marks before assessing contact.':'Listen to the recording and obtain teacher feedback; no judgment is inferred from arm position alone.');
-  return {version:1,scope:'Evidence-based video review; not a validated technique correctness classifier',verdict:summary.status!=='measured'?'insufficient-evidence':'review-needed',checks,limits:['A review request does not mean a playing fault was detected; the available model cannot assess most violin faults.','Four samples per second can miss rapid events. Perspective and localization errors affect every measurement.','No teacher-labeled violin technique model has been trained or validated.'],sources:summary.sources};
+  return {version:2,referenceAssessment:gradeAgainstReference(samples,width,height,context),scope:'Evidence-based video review; not a validated technique correctness classifier',verdict:summary.status!=='measured'?'insufficient-evidence':'review-needed',checks,limits:['A review request does not mean a playing fault was detected; the available model cannot assess most violin faults.','Twelve samples per second can still miss rapid events. Perspective and localization errors affect every measurement.','No teacher-labeled violin technique model has been trained or validated.'],sources:summary.sources};
 }

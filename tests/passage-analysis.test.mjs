@@ -1,7 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {runInNewContext} from 'node:vm';
-const source=(await Promise.all(['pose-quality.js','arm-metrics.js','technique-knowledge.js','passage-analysis.js'].map(p=>readFile(new URL('../'+p,import.meta.url),'utf8')))).join('\n').replace(/^import .*;$/gm,'').replaceAll('export ','');
+const source=(await Promise.all(['pose-quality.js','pose-evidence.js','arm-metrics.js','technique-knowledge.js','passage-analysis.js'].map(p=>readFile(new URL('../'+p,import.meta.url),'utf8')))).join('\n').replace(/^import .*;$/gm,'').replaceAll('export ','');
 const checks=`
 function sample(time){const points=[];points[11]={x:.3,y:.2,visibility:.99};points[12]={x:.5,y:.2,visibility:.99};points[14]={x:.5,y:.5,visibility:.99};points[16]={x:.6+time*.02,y:.6,visibility:.99};return {timestampSeconds:time,points};}
 const samples=Array.from({length:21},(_,i)=>sample(i/4));

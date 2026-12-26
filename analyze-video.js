@@ -31,13 +31,23 @@ export function setupPassageAnalysis(video,{enableTracking}={}){
   const store=setupAnalysisStore({getReport:()=>report,openReport:saved=>{
     version++;controller?.abort();controller=null;report=saved;
     for(const name of ['string','exercise','dynamic','bowRegion'])form.elements.namedItem(name).value=saved.context?.[name]||'';
-    guide(saved.context||{});renderReport();controls();
+    setReference(saved.context?.reference);resetReferenceApproval();guide(saved.context||{});renderReport();controls();
   }});
   function renderReport(){
     const judgment=report.judge||assessTechnique(report.samples,report.source.width,report.source.height,report.context);
     $('technique-verdict').textContent=judgment.verdict==='insufficient-evidence'?'Record a clearer passage':'Review these moments';
+    const reference=judgment.referenceAssessment;
+    $('reference-assessment').replaceChildren();$('reference-assessment').dataset.status=reference?.status||'not-configured';
+    if(reference){
+      const heading=document.createElement('h4'),reason=document.createElement('p');
+      const labels={'not-configured':'Overall technique: not graded','not-assessed':'Reference comparison withheld','review-needed':'Reference comparison: needs review','outside-reference':'Outside the supplied elbow-angle range','within-reference':'Within the supplied elbow-angle range'};
+      heading.textContent=labels[reference.status]||'Reference comparison unavailable';reason.textContent=reference.reason;$('reference-assessment').append(heading,reason);
+      if(reference.reference){const provenance=document.createElement('p');provenance.textContent=`Reference: ${reference.reference.title||'not named'} · reviewer: ${reference.reference.reviewer||'not named'} · self-reported teacher approval. Supplied range: ${reference.reference.minDegrees}–${reference.reference.maxDegrees}°. Assumed coordinate tolerance: ${reference.reference.positionTolerancePixels} video pixels. Comparison covers elbow angle only.`;$('reference-assessment').append(provenance);}
+    }
     $('technique-checks').replaceChildren();
-    for(const check of judgment.checks){
+    const referenceTimes=reference?.evidence?.timestampsSeconds||[];
+    const checks=referenceTimes.length?[{title:'Inspect the reference differences',status:'review',explanation:'These sampled moments contribute to the elbow-angle reference comparison.',nextStep:'Check the overlay and reference assumptions before treating a difference as a playing issue.',evidence:{timestampsSeconds:referenceTimes}},...judgment.checks]:judgment.checks;
+    for(const check of checks){
       const card=document.createElement('article'),heading=document.createElement('h4'),explanation=document.createElement('p'),next=document.createElement('p');
       card.className='technique-check';card.dataset.status=check.status;heading.textContent=check.title;
       explanation.textContent=check.explanation;next.textContent=check.nextStep;card.append(heading,explanation,next);
@@ -60,7 +70,18 @@ export function setupPassageAnalysis(video,{enableTracking}={}){
     $('analysis-range').textContent=`${report.range.startSeconds.toFixed(2)}–${report.range.endSeconds.toFixed(2)}s · intended ${report.context.string} string (your selection) · ${report.quality.usableArmFrames}/${report.quality.sampledFrames} usable arm frames. Sampling coverage is not a positioning-accuracy score.`;
     list($('analysis-observations'),report.observations);list($('analysis-unavailable'),report.notAssessed);$('analysis-report').hidden=false;
   }
-  const context=()=>Object.fromEntries(['string','exercise','dynamic','bowRegion'].map(name=>[name,form.elements.namedItem(name).value]));
+  function setReference(reference){
+    const f=name=>form.elements.namedItem(name);f('referenceEnabled').checked=!!reference;
+    for(const [name,key] of [['referenceReviewer','reviewer'],['referenceTitle','title'],['referenceMin','minDegrees'],['referenceMax','maxDegrees'],['referencePixels','positionTolerancePixels']])f(name).value=reference?.[key]??'';
+    f('referenceTeacher').checked=!!reference?.teacherAttested;f('referenceView').checked=!!reference?.samePlayerCamera;f('referenceSlow').checked=!!reference?.slowExerciseConfirmed;
+  }
+  function resetReferenceApproval(){for(const name of ['referenceEnabled','referenceTeacher','referenceView','referenceSlow'])form.elements.namedItem(name).checked=false;}
+  const context=()=>{
+    const result=Object.fromEntries(['string','exercise','dynamic','bowRegion'].map(name=>[name,form.elements.namedItem(name).value]));
+    const f=name=>form.elements.namedItem(name),number=name=>f(name).value.trim()===''?null:Number(f(name).value);
+    if(f('referenceEnabled').checked)result.reference={version:1,reviewer:f('referenceReviewer').value.trim(),title:f('referenceTitle').value.trim(),minDegrees:number('referenceMin'),maxDegrees:number('referenceMax'),positionTolerancePixels:number('referencePixels'),teacherAttested:f('referenceTeacher').checked,samePlayerCamera:f('referenceView').checked,slowExerciseConfirmed:f('referenceSlow').checked,context:{...result}};
+    return result;
+  };
   const controls=()=>{button.disabled=!!controller||video.readyState<2||!!video.error||!context().string;cancel.disabled=!controller;exportButton.disabled=!report;store.reportChanged();};
   function list(parent,items){parent.replaceChildren();for(const text of items){const li=document.createElement('li');li.textContent=text;parent.append(li);}}
   function guide(ctx){
@@ -72,8 +93,9 @@ export function setupPassageAnalysis(video,{enableTracking}={}){
   }
   function clear(reason){version++;controller?.abort();controller=null;report=null;$('analysis-report').hidden=true;$('analysis-status').textContent=reason;controls();}
   form.addEventListener('submit',event=>event.preventDefault());
-  form.addEventListener('change',()=>{clear('Context changed. Analyze again to use these choices.');guide(context());});
-  $('upload').addEventListener('change',()=>clear('Video changed. Choose the intended string, pause at a passage, and analyze.'));
+  const contextChanged=event=>{if(!['referenceEnabled','referenceTeacher','referenceView','referenceSlow'].includes(event.target.name)){form.elements.namedItem('referenceTeacher').checked=false;form.elements.namedItem('referenceView').checked=false;form.elements.namedItem('referenceSlow').checked=false;}clear('Context changed. Analyze again to use these choices.');guide(context());};
+  form.addEventListener('change',contextChanged);form.addEventListener('input',contextChanged);
+  $('upload').addEventListener('change',()=>{resetReferenceApproval();clear('Video changed. Choose the intended string, pause at a passage, and analyze.');});
   video.addEventListener('loadeddata',controls);video.addEventListener('error',()=>clear('This video is unavailable.'));video.addEventListener('emptied',controls);
   cancel.addEventListener('click',()=>clear('Analysis cancelled. No result was saved.'));
   button.addEventListener('click',async()=>{
@@ -93,9 +115,9 @@ export function setupPassageAnalysis(video,{enableTracking}={}){
       for(let i=0;i<=intervals;i++){
         const requested=start+i/PASSAGE_POLICY.samplesPerSecond,timestamp=await seekDecodedFrame(decoder,requested,signal);
         if(signal.aborted)throw abortError();
-        drawing.drawImage(decoder,0,0);const result=detector.detect(canvas),points=[];
-        for(const index of [11,12,14,16]){const p=result.landmarks?.[0]?.[index];if(p)points[index]={x:p.x,y:p.y,visibility:p.visibility,...(p.presence===undefined?{}:{presence:p.presence})};}
-        samples.push({requestedTimeSeconds:requested,timestampSeconds:timestamp,points});
+        drawing.drawImage(decoder,0,0);const result=detector.detect(canvas),points=[],personCount=result.landmarks?.length||0;
+        for(const index of [11,12,14,16]){const p=personCount===1?result.landmarks?.[0]?.[index]:null;if(p)points[index]={x:p.x,y:p.y,visibility:p.visibility,...(p.presence===undefined?{}:{presence:p.presence})};}
+        samples.push({requestedTimeSeconds:requested,timestampSeconds:timestamp,personCount,points});
         $('analysis-status').textContent=`Analyzing decoded frame ${i+1}/${intervals+1} locally…`;
         await new Promise(resolve=>setTimeout(resolve,0));
       }

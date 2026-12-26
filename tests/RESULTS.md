@@ -1,5 +1,17 @@
 # Verification
 
+## Conditional reference grading and denser evidence — December 25, 2026
+
+Added a separately scoped projected-elbow reference comparison for slow single-string middle-bow practice. No range or coordinate tolerance is supplied by default. Within-reference, sustained same-side outside-reference, boundary-overlap review, isolated/alternating excursions, and explicit abstention cases passed deterministic unit checks. Exhaustive corner perturbations of six joint coordinates at several known angles remained inside the computed sensitivity intervals. These are geometric/rule tests, not measurements of AI localization error or teacher agreement.
+
+Reference gates passed for identity/approval/context requirements, slow-task confirmation, dense/continuous evidence, unknown or multiple-person identity, malformed/conflicting timestamps, unstable projected segment lengths, and inadequate coverage. Shared evidence validation now drives both passage summaries and judgments. The live overlay test passed multiple-person withholding along with pause, seek, resize, hidden/absent landmarks, and source reset.
+
+MediaPipe Full now checks up to two people and records detected person counts per sample. Actual-browser checks confirmed detection of two copies of an actual decoded violin player and withholding rather than an unsupported grade on a mismatched exercise. The browser also checked reference provenance in exports/SQLite, restored settings, and fresh-approval requirements. All 13 reference-browser checks passed, including fresh approval on a new video, editing limits, and expanded narrow layout. See reference-browser-results.json. These test references are explicitly synthetic and are removed from the isolated test database; they are not teacher-labeled examples.
+
+The actual-model passage suite passed both prepared videos at 12 Hz / 61 samples per five-second passage, including decoded-frame timing, cancellation, source/context invalidation, provenance, and empty-image abstention. See passage-browser-results.json. Denser sampling exposed different angle extrema than the earlier four-Hz runs; that demonstrates sampling sensitivity, not improved model accuracy. Twelve Hz can still miss fast events.
+
+A complete violin-technique correctness classifier remains untrained and unvalidated. Reference comparisons are conditional on a self-reported teaching source and an assumed coordinate tolerance. Neither a comparison result nor model coverage establishes physical bow contact, tone, force, tension, or overall technique correctness.
+
 ## Upload-first assessment and SQLite history — December 23, 2026
 
 Integrated the three agents’ interface, local backend, and evidence-review work. Unit checks passed for timestamped elbow extrema, explicit tracking/temporal gaps, short/duplicate/degenerate evidence withholding, passage geometry, and explicit abstention from unsupported correctness claims. JavaScript syntax, unique HTML IDs, and whitespace checks passed.

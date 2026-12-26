@@ -9,7 +9,7 @@
     "PASS jig: automatic analysis completed: Analysis complete. No video or frames were uploaded. Save to your local database or export to keep this report.",
     "PASS jig: inspection frame preserved",
     "PASS jig: actual video produced usable motion measurements",
-    "PASS jig: Full model provenance and 21 decoded samples",
+    "PASS jig: Full model provenance and 61 decoded samples",
     "PASS jig: requested times match presented decoded frames",
     "PASS jig: distinct frames yield changing arm geometry",
     "PASS jig: selected string and limits explicit; no fake technique grade",
@@ -19,7 +19,7 @@
     "PASS stroh: automatic analysis completed: Analysis complete. No video or frames were uploaded. Save to your local database or export to keep this report.",
     "PASS stroh: inspection frame preserved",
     "PASS stroh: actual video produced usable motion measurements",
-    "PASS stroh: Full model provenance and 21 decoded samples",
+    "PASS stroh: Full model provenance and 61 decoded samples",
     "PASS stroh: requested times match presented decoded frames",
     "PASS stroh: distinct frames yield changing arm geometry",
     "PASS stroh: selected string and limits explicit; no fake technique grade",
@@ -37,13 +37,13 @@
     {
       "clip": "jig",
       "quality": {
-        "sampledFrames": 21,
-        "usableArmFrames": 21,
+        "sampledFrames": 61,
+        "usableArmFrames": 61,
         "usableArmFraction": 1,
         "usableSpanSeconds": 5.005000000000001,
         "policy": {
           "seconds": 5,
-          "samplesPerSecond": 4,
+          "samplesPerSecond": 12,
           "minFrames": 8,
           "minCoverage": 0.7,
           "minSpanSeconds": 2
@@ -51,19 +51,22 @@
         "confidencePolicy": {
           "minVisibility": 0.65,
           "minPresence": 0.65
-        }
+        },
+        "ambiguousPersonFrames": 0,
+        "conflictingFrames": 0,
+        "invalidSamples": 0
       },
       "measurements": {
         "elbowAngle": {
           "min": 27.81185342843204,
-          "max": 147.8686401046836,
+          "max": 162.79420647478815,
           "unit": "image degrees"
         },
         "wristSpread": {
-          "horizontal": 0.8280309080067215,
-          "vertical": 0.7803243664004015,
+          "horizontal": 0.8862374413054481,
+          "vertical": 0.8301027627964567,
           "unit": "projected shoulder widths",
-          "usableFrames": 21
+          "usableFrames": 61
         }
       },
       "range": {
@@ -76,13 +79,13 @@
     {
       "clip": "stroh",
       "quality": {
-        "sampledFrames": 21,
-        "usableArmFrames": 21,
+        "sampledFrames": 61,
+        "usableArmFrames": 61,
         "usableArmFraction": 1,
         "usableSpanSeconds": 5,
         "policy": {
           "seconds": 5,
-          "samplesPerSecond": 4,
+          "samplesPerSecond": 12,
           "minFrames": 8,
           "minCoverage": 0.7,
           "minSpanSeconds": 2
@@ -90,19 +93,22 @@
         "confidencePolicy": {
           "minVisibility": 0.65,
           "minPresence": 0.65
-        }
+        },
+        "ambiguousPersonFrames": 0,
+        "conflictingFrames": 0,
+        "invalidSamples": 0
       },
       "measurements": {
         "elbowAngle": {
-          "min": 22.83426985077324,
-          "max": 83.17788943858545,
+          "min": 22.245801622951404,
+          "max": 108.05996403553833,
           "unit": "image degrees"
         },
         "wristSpread": {
-          "horizontal": 0.7367479267628897,
-          "vertical": 0.6777234501768714,
+          "horizontal": 0.7637663573891887,
+          "vertical": 0.8462909761140281,
           "unit": "projected shoulder widths",
-          "usableFrames": 21
+          "usableFrames": 61
         }
       },
       "range": {

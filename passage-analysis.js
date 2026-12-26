@@ -1,21 +1,17 @@
+import {collectPoseEvidence} from './pose-evidence.js';
 import {pointIsUsable,POSE_QUALITY} from './pose-quality.js';
 import {armMetrics} from './arm-metrics.js';
 import {practiceChecks,TEACHING_SOURCES} from './technique-knowledge.js';
 
 // Sampling adequacy is an engineering policy, not a clinically/teacher-validated threshold.
-export const PASSAGE_POLICY=Object.freeze({seconds:5,samplesPerSecond:4,minFrames:8,minCoverage:.7,minSpanSeconds:2});
+export const PASSAGE_POLICY=Object.freeze({seconds:5,samplesPerSecond:12,minFrames:8,minCoverage:.7,minSpanSeconds:2});
 export function summarizePassage(samples,width,height,context={}) {
   const dimensions=Number.isFinite(width)&&Number.isFinite(height)&&width>0&&height>0;
-  const seen=new Set();
-  const frames=samples.filter(s=>Number.isFinite(s.timestampSeconds)&&!seen.has(s.timestampSeconds)&&(seen.add(s.timestampSeconds),true)).sort((a,b)=>a.timestampSeconds-b.timestampSeconds);
-  const good=dimensions?frames.filter(s=>{
-    if(![12,14,16].every(i=>pointIsUsable(s.points?.[i])))return false;
-    return [[12,14],[14,16]].every(([a,b])=>Math.hypot((s.points[a].x-s.points[b].x)*width,(s.points[a].y-s.points[b].y)*height)>=4);
-  }):[];
+  const evidence=collectPoseEvidence(samples,width,height),{frames,valid:good}=evidence;
   const coverage=frames.length?good.length/frames.length:0;
   const span=good.length>1?good.at(-1).timestampSeconds-good[0].timestampSeconds:0;
   const enough=dimensions&&good.length>=PASSAGE_POLICY.minFrames&&coverage>=PASSAGE_POLICY.minCoverage&&span>=PASSAGE_POLICY.minSpanSeconds;
-  const quality={sampledFrames:frames.length,usableArmFrames:good.length,usableArmFraction:coverage,usableSpanSeconds:span,policy:PASSAGE_POLICY,confidencePolicy:POSE_QUALITY};
+  const quality={sampledFrames:frames.length,usableArmFrames:good.length,usableArmFraction:coverage,usableSpanSeconds:span,policy:PASSAGE_POLICY,confidencePolicy:POSE_QUALITY,ambiguousPersonFrames:evidence.ambiguousTimestamps.length,conflictingFrames:evidence.conflictingTimestamps.length,invalidSamples:evidence.invalidSamples};
   const base={status:enough?'measured':'insufficient-evidence',assessment:'Motion observations only; automatic proper-technique grading is not validated.',context:{...context,stringOrigin:'user-selected; not inferred by AI'},quality,measurements:null,observations:[],practiceChecks:practiceChecks(context),sources:TEACHING_SOURCES,
     notAssessed:['Bow/bridge alignment and physical string contact: instrument landmarks are not detected automatically.','Actual string, bow region, bow speed, force, finger/wrist flexibility, tension, intonation, and tone quality are not established by these body landmarks.','No correct/incorrect verdict or numerical technique score is produced.']};
   if(!enough){base.observations.push('Too little usable evidence for a motion summary. Try a longer, clearer view with one player and the complete bowing arm visible.');return base;}

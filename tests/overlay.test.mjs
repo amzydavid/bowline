@@ -54,5 +54,6 @@ overlay.visible = false; overlay.draw(); assert.equal(dots.length, 0);
 overlay.visible = true;
 overlay.setDetector({detect: () => ({landmarks: []})});
 assert.equal(dots.length, 0, 'missing pose removes stale markers');
+overlay.setDetector({detect:()=>({landmarks:[Array.from({length:33},()=>({x:.4,y:.4,visibility:1})),Array.from({length:33},()=>({x:.6,y:.4,visibility:1}))]})});assert.equal(dots.length,0,'multiple people withhold arm overlay rather than pick an identity');
 overlay.setDetector(detector); events.emptied(); assert.equal(dots.length, 0);
 console.log('PASS: pause, forward/backward seek, resize, playback, visibility, missing pose, source reset');

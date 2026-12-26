@@ -10,9 +10,9 @@ export function getPoseDetector(variant = DEFAULT_POSE_MODEL) {
       const vision = await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm');
       const detector = await PoseLandmarker.createFromOptions(vision, {
         baseOptions:{modelAssetPath:`https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_${variant}/float16/1/pose_landmarker_${variant}.task`},
-        runningMode:'IMAGE', numPoses:1,
+        runningMode:'IMAGE', numPoses:2,
       });
-      detector.bowlineModelInfo = Object.freeze(info);
+      detector.bowlineModelInfo = Object.freeze({...info,maxPeople:2});
       return detector;
     })().catch(error => { pending.delete(variant); throw error; });
     pending.set(variant,loading);

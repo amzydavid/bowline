@@ -41,3 +41,11 @@ VioDat is a candidate reference source for body motion, subject to access and li
 ## Next: validated automatic assessment
 
 Collect licensed, teacher-reviewed examples across players and camera views. Define a held-out evaluation set before training any bow/instrument detector. Measure joint/landmark localization error, missed and false detections, and assessment agreement with reviewers. Only then claim improved accuracy or automate exercise-specific feedback. No automatic technique classifier has been trained or validated in this version.
+
+## Conditional reference comparison
+
+The detector now checks up to two people; ambiguous identity withholds displayed arm estimates and prevents reference grading. The passage sampler uses twelve presented frames per second, retaining explicit person counts and shared validated evidence. No missing coordinates are filled in.
+
+An optional reference comparison covers projected elbow angle only during slow single-string middle-bow strokes. It requires a named teacher/reference, self-reported approval and matching player/camera, an explicit string/dynamic/context, supplied angle bounds, and a declared coordinate-sensitivity tolerance. Dense evidence, segment stability, and sensitivity intervals determine within-reference, outside-reference, review-needed, or abstention. No correct bounds or error tolerance are invented, and no overall technique grade is inferred.
+
+The reference module and its guardrails are documented in `judge.md`. Boundary/perturbation tests establish implementation behavior; teacher-labeled held-out evaluation is still required before claiming reliable correctness grading.

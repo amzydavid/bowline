@@ -46,6 +46,7 @@ export class VideoOverlay {
       // IMAGE mode deliberately treats each displayed frame independently.
       // It supports arbitrary backward seeks without VIDEO-mode timestamp history.
       const result = this.detector.detect(this.video);
+      if((result.landmarks?.length||0)>1){this.points=null;this.draw();this.report('More than one person detected. Use a view with one player; arm estimates withheld.');return;}
       this.points = result.landmarks?.[0] ?? null;
       this.draw();
       const count = RIGHT_ARM.filter(i => this.reliable(this.points?.[i])).length;

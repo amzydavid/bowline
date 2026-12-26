@@ -30,16 +30,25 @@
     </section>
     <section class="frame-review passage-analysis" aria-labelledby="analysis-title">
       <h2 id="analysis-title">Find your practice focus</h2>
-      <p>Choose the string and exercise you intend to play. Analyze five seconds for timestamped movement evidence and practical next steps. No manual marks are needed.</p>
+      <p>Choose the string and exercise you intend to play. Analyze five seconds with denser frame sampling for timestamped movement evidence and practical next steps. No manual marks are needed.</p>
       <form id="analysis-context">
         <label>Intended string (you select)<select name="string"><option value="">Choose G, D, A, or E</option><option>G</option><option>D</option><option>A</option><option>E</option></select></label>
         <label>Exercise<select name="exercise"><option value="open-string">Single-string open-string strokes</option><option value="scale">Scale or arpeggio</option><option value="string-crossings">Intentional string crossings</option><option value="other">Other / not specified</option></select></label>
         <label>Intended dynamic<select name="dynamic"><option value="unspecified">Not specified</option><option value="soft">Soft</option><option value="medium">Medium</option><option value="loud">Loud</option></select></label>
         <label>Intended bow region<select name="bowRegion"><option value="unspecified">Not specified</option><option value="whole">Whole bow</option><option value="lower">Lower / frog</option><option value="middle">Middle</option><option value="upper">Upper / tip</option></select></label>
+        <details class="reference-settings wide"><summary>Compare with a teacher-supplied reference range</summary>
+          <p>This checks projected elbow angles during slow, single-string middle-bow practice. Supply a range for this player, fixed camera, string, and dynamic. It does not grade bow contact, tone, or overall technique.</p>
+          <label class="reference-check"><input name="referenceEnabled" type="checkbox">Enable reference comparison for this analysis</label>
+          <div class="reference-fields"><label>Teacher or reviewer<input name="referenceReviewer" maxlength="160"></label><label>Reference / exercise source<input name="referenceTitle" maxlength="300"></label><label>Minimum image-space elbow angle (°)<input name="referenceMin" type="number" min="0" max="180" step="0.1"></label><label>Maximum image-space elbow angle (°)<input name="referenceMax" type="number" min="0" max="180" step="0.1"></label><label>Assumed point-placement tolerance (video pixels)<input name="referencePixels" type="number" min="0.1" max="20" step="0.1"></label></div>
+          <p>The tolerance tests sensitivity to coordinate error. It is not the model’s measured accuracy. No correct range or error bound is supplied by Bowline.</p>
+          <label class="reference-check"><input name="referenceTeacher" type="checkbox">A violin teacher supplied this range for the stated exercise (self-reported).</label>
+          <label class="reference-check"><input name="referenceSlow" type="checkbox">This passage is slow separate strokes on one open string.</label>
+          <label class="reference-check"><input name="referenceView" type="checkbox">This is the same player and fixed camera used to establish the range.</label>
+        </details>
       </form>
       <div class="review-actions"><button id="analyze-passage" type="button" disabled>Analyze technique</button><button id="cancel-analysis" type="button" disabled>Cancel analysis</button><button id="export-analysis" type="button" disabled>Export analysis (.json)</button></div>
       <p id="analysis-status" role="status">Select a video and intended string to begin. The string is not recognized automatically.</p>
-      <div id="analysis-report" hidden><div class="judge-result"><h3 id="technique-verdict"></h3><div id="technique-checks"></div></div><h3 id="analysis-summary"></h3><p id="analysis-range"></p><h3>Measured from the video</h3><ul id="analysis-observations"></ul><details class="report-detail"><summary>What this analysis cannot establish</summary><ul id="analysis-unavailable"></ul></details></div>
+      <div id="analysis-report" hidden><div class="judge-result"><h3 id="technique-verdict"></h3><div id="reference-assessment"></div><div id="technique-checks"></div></div><h3 id="analysis-summary"></h3><p id="analysis-range"></p><h3>Measured from the video</h3><ul id="analysis-observations"></ul><details class="report-detail"><summary>What this analysis cannot establish</summary><ul id="analysis-unavailable"></ul></details></div>
       <details class="report-detail"><summary>String guidance and teaching sources</summary><h3>Practice checks from violin teachers</h3><p>These are general teaching principles for your selected context, not detected mistakes in this video. A useful arm level depends on the string and where you are in the stroke; there is no universal elbow-angle target.</p><div id="string-advice"></div></details>
       <p>Body-pose AI measures the arm. The feedback summaries use explicit measurements and cited teaching rules. No violin-specific classifier has been trained or validated. Contact analysis still requires the manual tool below, and visible overlap cannot prove physical contact.</p>
     </section>
