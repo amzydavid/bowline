@@ -69,6 +69,12 @@ Changing a video, reopening a saved report, or editing context/reference values 
 
 The flowing arpeggio, floating notes, and black monospace theme are retained. Operating-system reduced-motion preferences stop decorative animation. There are no decorative pause controls or eyebrow headings; video playback controls remain.
 
+## Is technique grading validated?
+
+**No.** The reproducible audit in [validation/latest-report.md](validation/latest-report.md) separates synthetic engine correctness, pose-measurement accuracy, and independent teacher agreement. The project currently has no independent teacher labels or matched ground-truth landmark evaluation. No real-world grading-accuracy percentage is available.
+
+Run `python3 scripts/validate-technique.py`. Its expected exit code is 2 while technique grading remains unvalidated. It checks rule behavior, fingerprints the implementation, and evaluates supplied blinded teacher reviews separately; it does not train or certify a model. [Validation instructions](validation/README.md) define the evidence, labels, source/criterion matching, blinding, abstention, and evaluation process. This audit adds no features or clutter to the practice page.
+
 ## Verification
 
 ```sh

@@ -1,0 +1,7 @@
+{
+  "purpose": "Known recordings used during development; not independent validation examples.",
+  "sourceIds": [
+    "sha256:3926e39b85074e418b1be01f7d1ecba7ca5424052348b592da45a16ca2f7ac74",
+    "sha256:595d1cc4f349a8fc09e355c8588fe1f3108bbf1ce5f30cf480525866fc6ffe61"
+  ]
+}

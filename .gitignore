@@ -42,3 +42,6 @@ bowline-analysis*.json
 
 # Temporary browser recording and lossless intermediate poster
 media/bowline-quickstart.png
+
+# Private independent-review labels are not published
+validation/independent-reviews.json

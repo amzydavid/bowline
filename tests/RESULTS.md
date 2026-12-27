@@ -1,5 +1,15 @@
 # Verification
 
+## Explicit technique-validation audit — December 26, 2026
+
+The local analysis database contained zero saved reports and zero independent teacher reviews at audit time. No independent landmark-ground-truth evaluation was available. Therefore overall technique grading is NOT VALIDATED; teacher accuracy and spatial error are unavailable, not 0% or 100%.
+
+The isolated browser audit passed all 34 synthetic engine checks, including 576 coordinate corner perturbations and invariance/abstention/context cases. These tests validate mathematical/rule behavior only. They do not run MediaPipe or establish real-world grading accuracy. Current code and input metadata are fingerprinted in validation/latest-report.json.
+
+Eight evaluator unit tests passed for confusion arithmetic, abstention and zero-denominator handling, teacher disagreement, preserved unreviewed cohort counts, false reassurance, unassessable-case overreach, source/criterion/blinding rejection, duplicate reviews, calibration-source overlap, and suppression of independent-case intervals for repeated/unknown participants. Synthetic label tables are not teacher training/validation data.
+
+The audit command deliberately exits 2 while grading is unvalidated; --report-only is diagnostic and does not change that conclusion. Independent, qualified, blinded teacher reviews and matched landmark ground truth remain external evidence requirements. No positive validation badge, fabricated labels, accuracy claim, or user-facing feature was added.
+
 ## Foreground captioned walkthrough — December 25, 2026
 
 Created a real screen-recorded, 40-second walkthrough from an isolated Bowline session using the existing licensed Swallowtail Jig sample. It demonstrates the local file-input path, play/pause/scrubbing, intended context, actual 61-frame analysis (timing compressed), feedback meanings, evidence jumps, actual SQLite save/reopen, export location, and the optional blank teacher-reference/manual-review controls. No fabricated positive grade, teacher approval, audio, or background music was added. Burned captions, nine VTT cues, a text transcript, and source/license attribution accompany the film.

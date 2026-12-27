@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Bowline engine validation</title><pre id="result">Running…</pre><script type="module">
+import {runEngineValidation} from './engine-validation.js';
+let result;try{result=runEngineValidation();}catch(error){result={status:'failed',error:String(error)};}
+document.getElementById('result').textContent=JSON.stringify(result,null,2);
+await fetch('/__validation_engine',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});
+</script></html>

@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-27T07:24:59.786115+00:00",
+  "conclusion": "NOT VALIDATED FOR OVERALL TECHNIQUE CORRECTNESS",
+  "engineAudit": {
+    "schemaVersion": 1,
+    "kind": "synthetic-engine-validation",
+    "status": "passed",
+    "caseCount": 34,
+    "passed": 34,
+    "coordinatePerturbations": 576,
+    "results": [
+      {
+        "id": "known-within-range",
+        "passed": true
+      },
+      {
+        "id": "known-sustained-high",
+        "passed": true
+      },
+      {
+        "id": "known-sustained-low",
+        "passed": true
+      },
+      {
+        "id": "lower-boundary-uncertain",
+        "passed": true
+      },
+      {
+        "id": "upper-boundary-uncertain",
+        "passed": true
+      },
+      {
+        "id": "one-outlier-is-not-sustained",
+        "passed": true
+      },
+      {
+        "id": "alternating-sides-is-not-sustained",
+        "passed": true
+      },
+      {
+        "id": "no-rubric-no-grade",
+        "passed": true
+      },
+      {
+        "id": "withhold-teacherAttested",
+        "passed": true
+      },
+      {
+        "id": "withhold-samePlayerCamera",
+        "passed": true
+      },
+      {
+        "id": "withhold-slowExerciseConfirmed",
+        "passed": true
+      },
+      {
+        "id": "withhold-reviewer",
+        "passed": true
+      },
+      {
+        "id": "withhold-minDegrees",
+        "passed": true
+      },
+      {
+        "id": "withhold-maxDegrees",
+        "passed": true
+      },
+      {
+        "id": "withhold-positionTolerancePixels",
+        "passed": true
+      },
+      {
+        "id": "context-mismatch-exercise",
+        "passed": true
+      },
+      {
+        "id": "context-mismatch-string",
+        "passed": true
+      },
+      {
+        "id": "context-mismatch-dynamic",
+        "passed": true
+      },
+      {
+        "id": "context-mismatch-bowRegion",
+        "passed": true
+      },
+      {
+        "id": "sparse-evidence",
+        "passed": true
+      },
+      {
+        "id": "missing-evidence",
+        "passed": true
+      },
+      {
+        "id": "ambiguous-person",
+        "passed": true
+      },
+      {
+        "id": "unknown-person",
+        "passed": true
+      },
+      {
+        "id": "conflicting-timestamp",
+        "passed": true
+      },
+      {
+        "id": "malformed-timestamp",
+        "passed": true
+      },
+      {
+        "id": "invalid-dimensions",
+        "passed": true
+      },
+      {
+        "id": "empty-evidence",
+        "passed": true
+      },
+      {
+        "id": "translation-invariance",
+        "passed": true
+      },
+      {
+        "id": "mirror-invariance",
+        "passed": true
+      },
+      {
+        "id": "scale-and-tolerance-invariance",
+        "passed": true
+      },
+      {
+        "id": "sensitivity-encloses-576-corner-perturbations",
+        "passed": true
+      },
+      {
+        "id": "within-reference-does-not-become-overall-pass",
+        "passed": true
+      },
+      {
+        "id": "contact-is-unassessed",
+        "passed": true
+      },
+      {
+        "id": "tone-is-unassessed",
+        "passed": true
+      }
+    ],
+    "limitation": "Validates rule behavior on synthetic geometry only. It does not validate pose accuracy or violin-teacher agreement."
+  },
+  "measurementAccuracy": {
+    "status": "not-evaluated",
+    "independentlyReviewedLandmarks": 0,
+    "spatialErrorPixels": null,
+    "reason": "This synthetic audit does not run the pose model or compare it to independent landmark annotations."
+  },
+  "independentTeacherEvaluation": {
+    "criterion": "overall-technique",
+    "status": "insufficient-independent-data",
+    "overallTechniqueValidated": false,
+    "criterionValidationEstablished": false,
+    "dataQuality": {
+      "uniqueSources": 0,
+      "unidentifiedParticipantCases": 0,
+      "independentCaseIntervalsAvailable": false
+    },
+    "counts": {
+      "frozenCases": 0,
+      "teacherReviews": 0,
+      "casesWithTwoOrMoreReviews": 0,
+      "unreviewedOrSingleReview": 0,
+      "consensusCases": 0,
+      "disputedCases": 0,
+      "teacherNotAssessableCases": 0,
+      "eligibleBinaryCases": 0,
+      "gradedCases": 0,
+      "modelGradedCasesAcrossWholeCohort": 0,
+      "gradesOnDisputedCases": 0,
+      "gradesOnTeacherUnassessableCases": 0,
+      "abstainedBinaryCases": 0,
+      "falseReassuringPasses": 0,
+      "falseAlarms": 0,
+      "evaluatedParticipants": 0
+    },
+    "metrics": {
+      "conditionalAccuracy": null,
+      "conditionalAccuracyWilson95": null,
+      "gradedCoverageOfAllFrozenCases": null,
+      "consensusGradedFractionOfAllFrozenCases": null,
+      "gradedCoverageOfConsensusBinaryCases": null,
+      "teacherAgreement": null,
+      "faultPrecision": null,
+      "faultRecallIncludingAbstentions": null,
+      "falseReassuranceRateIncludingAbstentions": null
+    },
+    "confusion": [
+      {
+        "teacher": "acceptable",
+        "prediction": "acceptable",
+        "count": 0
+      },
+      {
+        "teacher": "acceptable",
+        "prediction": "needs-attention",
+        "count": 0
+      },
+      {
+        "teacher": "acceptable",
+        "prediction": "abstain",
+        "count": 0
+      },
+      {
+        "teacher": "needs-attention",
+        "prediction": "acceptable",
+        "count": 0
+      },
+      {
+        "teacher": "needs-attention",
+        "prediction": "needs-attention",
+        "count": 0
+      },
+      {
+        "teacher": "needs-attention",
+        "prediction": "abstain",
+        "count": 0
+      }
+    ],
+    "limitations": [
+      "Qualified-review and blinding flags are coordinator attestations, not automatically verified credentials.",
+      "Conditional accuracy excludes abstentions; always read it with coverage, disputes, and false reassurance counts.",
+      "Wilson intervals assume independent cases and are suppressed for unknown/repeated participants. Correlated clips need participant-group uncertainty analysis.",
+      "No threshold or sample count alone certifies teacher-level grading accuracy. No overall grading claim is authorized by this report."
+    ]
+  },
+  "implementationHashes": {
+    "reference-grading.js": "c0ca415de55a0c9a40bcb5afdfb46898a85044929bb1ed1841d0d27e325da82d",
+    "pose-evidence.js": "bf3b0576db5d4b807cb7e5eff7a855b37e188b4931bec96589c712fefcbee2d4",
+    "technique-judge.js": "50eb8b4a73d428744536e6a0d6fd7c6724cacc1600fca6b2aada349c359f25d6",
+    "pose-quality.js": "c0228703bad07fb624d79b450c7e824b15aa6d69217276a09ca9183ea011cf96",
+    "arm-metrics.js": "caa5609c6bd0ede629e181cef416ba9e8163ed5cd332fc991e816fe053e6e1cd",
+    "passage-analysis.js": "77adc3c3338b4f8eda4518898df0fdf648aca6a3a3cc7a967c0e2cb3eab8c506",
+    "pose-model.js": "e2d5f40aec03082abfee717cb0dde0e9feb330982bab657db8529bbf8fb68e91",
+    "pose-config.js": "87815d3f2c03fbeec5f33f9bfa9d98e7990c32fdb13b4d7ec1e5bbaa5cd4cab0",
+    "technique-knowledge.js": "a2dfe7a29c677c27ba90146febe1278e31fc3d46af32542eb3cc40a56a677b73",
+    "validation/evaluate.py": "4d4a6c1ada8d2713fb658041816906d13b1972a5954cc56656cabf97d4475fde",
+    "validation/engine-validation.js": "de1e186e00125c993acf4593a8d5d6ff9c076f351b8c63cfecc1e0cb1220e2a9",
+    "validation/development-sources.json": "c93740cf24b7eb54257d9fa25fe3f61d8262b885c46355c3db6bad3be7014ccb",
+    "scripts/validate-technique.py": "0a2712a4f417c6af06125018e02f8bf79168a1e17c2aef05b4c86e48a8d90170"
+  },
+  "inputFingerprints": {
+    "predictions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "reviews": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  "nextRequiredEvidence": [
+    "Freeze the task, reference criteria, test recordings, and release criteria before independent review.",
+    "Obtain at least two blinded qualified violin-teacher reviews per case; retain disagreement and not-assessable labels.",
+    "Evaluate on new recordings and multiple players, with calibration/development sources separated from test sources.",
+    "Measure localization error against manually reviewed landmarks before treating a chosen pixel tolerance as an accuracy bound."
+  ]
+}
