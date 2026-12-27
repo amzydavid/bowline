@@ -14,6 +14,7 @@
     "PASS Record bound to locally hashed video identity",
     "PASS Keyboard undo and export retain original normalized marks",
     "PASS Frozen AI provenance and timestamp retained alongside manual marks",
+    "PASS Manual review exports sourced geometry feedback without a teacher verdict",
     "PASS Reviewer labels distinguished from model predictions",
     "PASS Export has no video or image payload",
     "PASS Playback clears stale manual annotations",

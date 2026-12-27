@@ -15,7 +15,7 @@ assert.ok(!('score' in result)&&!('correct' in result));
 assert.ok(result.notAssessed.some(t=>t.includes('physical string contact')));
 assert.ok(result.practiceChecks.some(c=>c.source==='contact'));
 for(const string of ['G','D','A','E']){const c=practiceChecks({string});assert.ok(c[0].text.startsWith(string));assert.equal(c[0].source,'arm-level');}
-assert.ok(practiceChecks({exercise:'string-crossings'}).some(c=>c.text.includes('variation alone')));
+assert.ok(practiceChecks({exercise:'string-crossings'}).some(c=>c.text.toLowerCase().includes('variation alone')));
 assert.equal(summarizePassage([],1000,500,context).status,'insufficient-evidence');
 assert.equal(summarizePassage(samples,Infinity,500,context).measurements,null);
 assert.equal(summarizePassage(samples.slice(0,6),1000,500,context).measurements,null);

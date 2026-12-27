@@ -1,6 +1,8 @@
 # Technique evidence and model status
 
-## Teaching knowledge used in the interface
+The active coaching rules now use Heather Kaye and Zlata Brouwer, with a source-to-observation mapping in [teaching-rules.md](teaching-rules.md). Earlier references below remain research background and recorded-report provenance. Applying these public principles is not independent validation or teacher endorsement.
+
+## Earlier teaching references
 
 Researched December 21, 2026. These pages supply qualitative educational guidance; they are not datasets, teacher labels on our videos, or permission to train on their media. Short summaries are original paraphrases, with links shown in the product. No third-party text or instructional video was added as training data.
 

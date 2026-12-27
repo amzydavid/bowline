@@ -44,13 +44,19 @@ export function setupPassageAnalysis(video,{enableTracking}={}){
       heading.textContent=labels[reference.status]||'Reference comparison unavailable';reason.textContent=reference.reason;$('reference-assessment').append(heading,reason);
       if(reference.reference){const provenance=document.createElement('p');provenance.textContent=`Reference: ${reference.reference.title||'not named'} · reviewer: ${reference.reference.reviewer||'not named'} · self-reported teacher approval. Supplied range: ${reference.reference.minDegrees}–${reference.reference.maxDegrees}°. Assumed coordinate tolerance: ${reference.reference.positionTolerancePixels} video pixels. Comparison covers elbow angle only.`;$('reference-assessment').append(provenance);}
     }
+    $('teaching-provenance').textContent=judgment.teacherCoaching?'Practice guidance follows public lessons by Heather Kaye and Zlata Brouwer. Neither teacher reviewed this clip or validated Bowline.':'';
     $('technique-checks').replaceChildren();
     const referenceTimes=reference?.evidence?.timestampsSeconds||[];
-    const checks=referenceTimes.length?[{title:'Inspect the reference differences',status:'review',explanation:'These sampled moments contribute to the elbow-angle reference comparison.',nextStep:'Check the overlay and reference assumptions before treating a difference as a playing issue.',evidence:{timestampsSeconds:referenceTimes}},...judgment.checks]:judgment.checks;
+    const coaching=judgment.teacherCoaching;
+    const baseChecks=coaching?[...judgment.checks.filter(c=>['multiple-people','conflicting-evidence','temporal-gaps','tracking'].includes(c.id)&&c.status!=='observed'),...coaching.checks]:judgment.checks;
+    const checks=referenceTimes.length?[{title:'Inspect the reference differences',status:'review',explanation:'These sampled moments contribute to the elbow-angle reference comparison.',nextStep:'Check the overlay and reference assumptions before treating a difference as a playing issue.',evidence:{timestampsSeconds:referenceTimes}},...baseChecks]:baseChecks;
     for(const check of checks){
       const card=document.createElement('article'),heading=document.createElement('h4'),explanation=document.createElement('p'),next=document.createElement('p');
       card.className='technique-check';card.dataset.status=check.status;heading.textContent=check.title;
-      explanation.textContent=check.explanation;next.textContent=check.nextStep;card.append(heading,explanation,next);
+      explanation.textContent=check.explanation;next.textContent=check.nextStep;card.append(heading);
+      if(check.principle){const p=document.createElement('p');p.className='coaching-principle';p.textContent=check.principle;card.append(p);}
+      card.append(explanation,next);
+      if(check.sources){const p=document.createElement('p');p.className='coaching-sources';p.append(document.createTextNode('Teaching sources: '));check.sources.map(source=>TEACHING_SOURCES.find(known=>known.id===source.id&&known.url===source.url)).filter(Boolean).forEach((source,index)=>{if(index)p.append(document.createTextNode(' · '));const a=document.createElement('a');a.textContent=source.title;a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';p.append(a);});card.append(p);}
       const times=[...(check.evidence?.timestampsSeconds||[]),...(check.evidence?.intervalsSeconds||[]).flat()].filter(Number.isFinite);
       for(const time of [...new Set(times)].slice(0,6)){
         const jump=document.createElement('button');jump.type='button';jump.textContent=`View ${time.toFixed(2)}s`;

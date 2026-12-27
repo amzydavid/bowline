@@ -42,6 +42,12 @@ MediaPipe Pose Landmarker **Full**, versioned through `pose-config.js`, estimate
 
 Teacher-reviewed examples of specific faults, licensed footage, and held-out-player evaluation are still needed to train and validate automatic correctness grading. No VioDat footage has been downloaded or used for training; access status remains in `docs/viodat-access.md`. No spatial-accuracy improvement is claimed from the new report layer.
 
+## Teacher-informed practice checks
+
+The analysis now applies published lesson principles from **Heather Kaye** and **Zlata Brouwer** to three focused result cards: coordinated elbow action, arm level for the intended string, and bow-path/sounding-lane review. Each card connects the principle, observed evidence (when available), and one practice action to its actual teaching source. Prompts respond to the intended string, exercise, bow region, and dynamic.
+
+`teacher-coaching.js` implements these rules. Shoulder-relative elbow levels and image-space elbow angles are measurements, not universal correct poses. Manual instrument marks receive sourced geometry feedback. Bow contact and tone remain unassessed by the body model. The teachers have not reviewed or validated Bowline, and public lessons are not training labels. See [the source-to-rule mapping](docs/teaching-rules.md).
+
 ## Optional reference-based grading
 
 Open **Compare with a teacher-supplied reference range** inside the analysis settings. This compares only the projected elbow angle during slow, separate strokes on one open string in the middle of the bow. Select the intended string, open-string exercise, middle bow, and an explicit dynamic. Supply the teacher/reference identity, image-space angle limits, and an assumed coordinate tolerance in original-video pixels. Confirm the teaching source, matching player/fixed camera, and slow exercise. No angle range or error tolerance is prefilled.
@@ -61,7 +67,8 @@ Changing a video, reopening a saved report, or editing context/reference values 
 - `app.js`: video loading, playback controls, model activation, and setup.
 - `video-overlay.js`: gives each displayed frame to the model; maps normalized right-arm points into a canvas sharing the video rectangle; updates on pause and seek; redraws on resize.
 - `analyze-video.js`: passage decoding, cancellation, report display, and evidence links.
-- `technique-judge.js`: evidence checks and explicit abstentions.
+- `technique-judge.js`: evidence checks, teacher-informed coaching, and explicit abstentions.
+- `teacher-coaching.js` / `technique-knowledge.js`: context-specific practice checks and the two named teaching sources.
 - `analysis-store.js`: save/open/delete history using the same-origin API.
 - `server.py`: static server, validation, SQLite API, and local access boundaries.
 - `video-identity.js`: cached local file identity shared by analysis and manual review.

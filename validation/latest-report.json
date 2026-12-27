@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-27T07:24:59.786115+00:00",
+  "generatedAt": "2026-12-27T07:33:51.603259+00:00",
   "conclusion": "NOT VALIDATED FOR OVERALL TECHNIQUE CORRECTNESS",
   "engineAudit": {
     "schemaVersion": 1,
@@ -236,17 +236,18 @@
   "implementationHashes": {
     "reference-grading.js": "c0ca415de55a0c9a40bcb5afdfb46898a85044929bb1ed1841d0d27e325da82d",
     "pose-evidence.js": "bf3b0576db5d4b807cb7e5eff7a855b37e188b4931bec96589c712fefcbee2d4",
-    "technique-judge.js": "50eb8b4a73d428744536e6a0d6fd7c6724cacc1600fca6b2aada349c359f25d6",
+    "technique-judge.js": "5597dfdb69b36b0736082c79924515be864694dcb7db86377e0c0289fd4a9438",
     "pose-quality.js": "c0228703bad07fb624d79b450c7e824b15aa6d69217276a09ca9183ea011cf96",
     "arm-metrics.js": "caa5609c6bd0ede629e181cef416ba9e8163ed5cd332fc991e816fe053e6e1cd",
     "passage-analysis.js": "77adc3c3338b4f8eda4518898df0fdf648aca6a3a3cc7a967c0e2cb3eab8c506",
     "pose-model.js": "e2d5f40aec03082abfee717cb0dde0e9feb330982bab657db8529bbf8fb68e91",
     "pose-config.js": "87815d3f2c03fbeec5f33f9bfa9d98e7990c32fdb13b4d7ec1e5bbaa5cd4cab0",
-    "technique-knowledge.js": "a2dfe7a29c677c27ba90146febe1278e31fc3d46af32542eb3cc40a56a677b73",
+    "technique-knowledge.js": "5fb844edca6ed3eef8d3db36d3a184ed94c12c08733aeb60fba5894c5887f01f",
+    "teacher-coaching.js": "d7015f4be4f52f1b6ecaf5f22bc1b687afcd7dc221c9045aa027750fbf7a7b3f",
     "validation/evaluate.py": "4d4a6c1ada8d2713fb658041816906d13b1972a5954cc56656cabf97d4475fde",
     "validation/engine-validation.js": "de1e186e00125c993acf4593a8d5d6ff9c076f351b8c63cfecc1e0cb1220e2a9",
     "validation/development-sources.json": "c93740cf24b7eb54257d9fa25fe3f61d8262b885c46355c3db6bad3be7014ccb",
-    "scripts/validate-technique.py": "0a2712a4f417c6af06125018e02f8bf79168a1e17c2aef05b4c86e48a8d90170"
+    "scripts/validate-technique.py": "531b0bdf20991e9c80e55e1d8297570c8dfae9fdd1d0e032608b88de891307b0"
   },
   "inputFingerprints": {
     "predictions": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",

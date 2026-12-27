@@ -1,3 +1,4 @@
+import {instrumentTeachingFeedback} from './teacher-coaching.js';
 import {identifyVideo} from './video-identity.js';
 import {REVIEW_POINTS,inImage,pointFromClient,measureInstrument,compareToTargets,armReferenceErrors} from './review-geometry.js';
 
@@ -66,6 +67,9 @@ export function setupFrameReview(video,overlay) {
     $('review-angle').textContent=measured.bowBridgeAngleDegrees===null?'—':`${measured.bowBridgeAngleDegrees.toFixed(1)}°`;
     $('review-contact').textContent=measured.contactFraction===null?'—':`${(measured.contactFraction*100).toFixed(1)}%`;
     $('review-geometry-status').textContent=measured.status==='measured'?'Apparent image crossing measured. This does not prove physical contact.':measured.issues.join(' ');
+    const teaching=instrumentTeachingFeedback(measured,context());
+    const teachingText=$('review-teaching-feedback');teachingText.replaceChildren();
+    if(measured.status==='measured'){teachingText.append(document.createTextNode(`${teaching.observation} ${teaching.principle} ${teaching.nextStep} Teaching sources: `));teaching.sources.forEach((source,index)=>{if(index)teachingText.append(document.createTextNode(' · '));const a=document.createElement('a');a.textContent=source.title;a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';teachingText.append(a);});}
     const comparison=compareToTargets(measured,targets(),context());
     $('review-comparison').textContent=comparison.checks.length?`${comparison.status==='within-supplied-targets'?'Within':'Outside'} the supplied targets. ${comparison.reason}`:comparison.reason;
     const differences=draft?armReferenceErrors(draft.points,draft.ai,video.videoWidth,video.videoHeight):[];
@@ -178,6 +182,7 @@ export function setupFrameReview(video,overlay) {
       if(label!=='not-assessed' && (!reviewer || !field('attestation').checked || !ctx.string))throw new Error('A technique assessment needs a named reviewer, selected string, and review confirmation.');
       if(['appropriate-for-exercise','needs-attention'].includes(label) && (positionStatus!=='confirmed' || measured.status!=='measured'))throw new Error('Confirm the positions and use measurable geometry before recording that technique assessment; otherwise choose Cannot assess.');
       const record={...clone(draft),createdAt:new Date().toISOString(),context:ctx,targets:target,measurement:measured,targetComparison:comparison,
+        teachingFeedback:instrumentTeachingFeedback(measured,ctx),
         armReferenceDifferences:armReferenceErrors(draft.points,draft.ai,video.videoWidth,video.videoHeight),
         positionReview:{status:positionStatus,reviewer,teacherAttested:field('teacher').checked},
         reviewerAssessment:{label,note:field('reviewNote').value.trim(),origin:'user-entered reviewer assessment; not an AI verdict'},

@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {buildTeacherCoaching,instrumentTeachingFeedback} from '../teacher-coaching.js';
+import {TEACHERS,TEACHING_SOURCES,practiceChecks} from '../technique-knowledge.js';
+const samples=Array.from({length:61},(_,i)=>{const points=[];points[11]={x:.25,y:.2,visibility:.99};points[12]={x:.5,y:.2,visibility:.99};points[14]={x:.5,y:.5+i*.001,visibility:.99};points[16]={x:.65+i*.001,y:.65,visibility:.99};return {timestampSeconds:i/12,personCount:1,points};});
+const context={string:'D',exercise:'open-string',dynamic:'soft',bowRegion:'whole'};
+const result=buildTeacherCoaching(samples,1000,1000,context);
+assert.equal(result.checks.length,3);assert.equal(result.independentValidation,false);assert.equal(result.endorsement,false);
+assert.deepEqual(TEACHERS.map(t=>t.name),['Heather Kaye','Zlata Brouwer']);
+const elbow=result.checks[0],level=result.checks[1],bow=result.checks[2];
+assert.equal(elbow.status,'observed');assert.equal(elbow.evidence.timestampsSeconds.length,2);assert.ok(elbow.nextStep.includes('whole bow'));
+assert.equal(level.status,'self-check');assert.ok(level.principle.startsWith('D'));assert.ok(level.evidence.max>level.evidence.min);assert.equal(level.evidence.timestampsSeconds.length,2);
+assert.equal(bow.status,'not-assessed');assert.ok(bow.nextStep.includes('soft'));assert.ok(bow.nextStep.includes('intentional'));
+for(const check of result.checks){assert.ok(check.sources.length);for(const source of check.sources)assert.ok(TEACHING_SOURCES.some(s=>s.id===source.id&&s.teacher===source.teacher));assert.ok(!('score' in check)&&!('correct' in check));}
+assert.ok(buildTeacherCoaching(samples,1000,1000,{...context,bowRegion:'lower'}).checks[0].nextStep.includes('frog'));
+assert.ok(buildTeacherCoaching(samples,1000,1000,{...context,exercise:'string-crossings'}).checks[1].nextStep.includes('expected'));
+for(const string of ['G','D','A','E'])assert.ok(buildTeacherCoaching(samples,1000,1000,{...context,string}).checks[1].principle.startsWith(string));
+const missingLeft=samples.map(s=>({...s,points:s.points.map((p,i)=>i===11?null:p)}));assert.equal(buildTeacherCoaching(missingLeft,1000,1000,context).checks[1].evidence.timestampsSeconds.length,0);
+const ambiguous=samples.map((s,i)=>i===10?{...s,personCount:2}:s);assert.equal(buildTeacherCoaching(ambiguous,1000,1000,context).checks[0].status,'insufficient-evidence');
+assert.equal(buildTeacherCoaching([],1000,1000,context).checks[0].status,'insufficient-evidence');
+const translated=samples.map(s=>({...s,points:s.points.map(p=>p?{...p,x:p.x+.1,y:p.y+.1}:p)}));
+assert.ok(Math.abs(buildTeacherCoaching(translated,1000,1000,context).checks[1].evidence.min-level.evidence.min)<1e-9);
+const manual=instrumentTeachingFeedback({status:'measured',bowBridgeAngleDegrees:12,contactFraction:.5});assert.ok(manual.observation.includes('12.0°')&&manual.observation.includes('50.0%'));assert.equal(manual.independentlyValidated,false);assert.ok(manual.nextStep.includes('No universal'));
+assert.ok(instrumentTeachingFeedback({status:'incomplete'}).observation.startsWith('Mark'));assert.ok(instrumentTeachingFeedback({status:'measured'}).observation.startsWith('Mark'));
+assert.ok(practiceChecks({exercise:'string-crossings'}).some(c=>c.text.includes('Variation')));
+console.log('PASS teacher-informed coaching: two named sources, three scoped checks, real evidence, intended context, ambiguity/missing data gates, translation invariance, manual geometry, no invented grade');

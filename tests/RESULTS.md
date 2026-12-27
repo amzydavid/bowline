@@ -1,5 +1,15 @@
 # Verification
 
+## Two-teacher principle-based coaching — December 26, 2026
+
+Read public written lessons by Heather Kaye and Zlata Brouwer and mapped their principles to three scoped coaching checks: elbow coordination, intended-string arm level, and bow-path/sounding-lane review. No lesson recordings, paid course content, invented teacher grades, or new training data were used. Both teacher identity and source URLs are present in the app and saved reports, with explicit non-endorsement/non-validation metadata.
+
+Coaching unit checks passed for source identity, three-card scope, elbow evidence, shoulder-relative level extrema, selected string/exercise/region/dynamic prompts, short/missing/ambiguous data, translation invariance, and manual geometry feedback. Existing reference and assessment logic checks passed. The synthetic engine audit still passed 34/34 and intentionally reports overall technique grading as unvalidated, with zero independent teacher labels.
+
+Actual-browser checks passed all 23 upload/analysis/history checks, including six canonical lesson links, three focused coaching cards, source names, recorded non-validation metadata, evidence seeking, persistence, and database recovery. All 21 retained manual-review browser checks passed, including sourced geometry feedback in exports.
+
+The change does not add a universal joint-angle target, infer pressure/tension/tone from arm positions, or treat intentional contact/string changes as mistakes. Healthy result views are consolidated to three coaching cards; quality problems remain visible. Recorded legacy reports are not silently given new teacher attribution.
+
 ## Explicit technique-validation audit — December 26, 2026
 
 The local analysis database contained zero saved reports and zero independent teacher reviews at audit time. No independent landmark-ground-truth evaluation was available. Therefore overall technique grading is NOT VALIDATED; teacher accuracy and spatial error are unavailable, not 0% or 100%.

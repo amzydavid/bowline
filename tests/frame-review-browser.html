@@ -40,6 +40,7 @@ try{
  check(/^sha256:[a-f0-9]{64}$/.test(record.source.id),'Record bound to locally hashed video identity');
  check(Math.abs(record.points.bow1.x-.2)<.00001&&Math.abs(record.measurement.contactFraction-.5)<.00001,'Keyboard undo and export retain original normalized marks');
  check(record.ai?.model.name==='pose_landmarker_full'&&record.ai.timestampSeconds===record.timestampSeconds,'Frozen AI provenance and timestamp retained alongside manual marks');
+ check(record.teachingFeedback.kind==='manual-geometry-teaching-feedback'&&record.teachingFeedback.independentlyValidated===false,'Manual review exports sourced geometry feedback without a teacher verdict');
  check(record.reviewerAssessment.label==='not-assessed'&&record.reviewerAssessment.origin.includes('not an AI verdict'),'Reviewer labels distinguished from model predictions');
  check(!('frames' in data)&&!('video' in data),'Export has no video or image payload');
  await video.play();await sleep(250);check(!pixels()&&$('review-angle').textContent==='—','Playback clears stale manual annotations');video.pause();
