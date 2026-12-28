@@ -1,0 +1,15 @@
+{
+  "status": "blocked",
+  "provider": "OpenAI",
+  "model": "gpt-5.4-mini",
+  "authentication": "passed",
+  "attemptedClip": "jig",
+  "sampledFrames": 8,
+  "rangeSeconds": [
+    10,
+    15
+  ],
+  "httpStatus": 429,
+  "result": "Quota or rate-limit response; no successful live inference or grade. Second clip live inference not attempted after provider failure.",
+  "diagnosticProviderCode": "credit_balance_exhausted"
+}

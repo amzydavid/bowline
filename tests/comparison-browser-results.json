@@ -1,0 +1,24 @@
+{
+  "status": "passed",
+  "checks": [
+    "Both original sample videos load",
+    "Old grading, cloud and manual forms removed from main page",
+    "Instructions collapsed",
+    "Either comparison can use a personal clip",
+    "Identical frames produce matching elbow measurements",
+    "Canvas matches intrinsic video dimensions",
+    "Paused overlay markers match model coordinates",
+    "Mobile layout has no horizontal overflow",
+    "Resize preserves marker alignment",
+    "Start-here offsets persist during linked scrubbing",
+    "Slow motion applies to both clips",
+    "Playback stays synchronized across offsets",
+    "Pause freezes both clips",
+    "Tracking off clears measurements",
+    "Tracking off clears overlay",
+    "Tracking can be re-enabled",
+    "Sample attribution is included in the exported image",
+    "Save image creates a comparison PNG",
+    "Comparison does not call cloud AI or consume API credit"
+  ]
+}

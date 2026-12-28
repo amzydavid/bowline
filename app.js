@@ -1,3 +1,4 @@
+import { setupCloudReview } from './cloud-review.js';
 import { VideoOverlay } from './video-overlay.js';
 import { armMetrics } from './arm-metrics.js';
 import { setupDemoClips } from './demo-clips.js';
@@ -23,6 +24,7 @@ function updateMetrics() {
 }
 setupFrameReview(video, overlay);
 setupPassageAnalysis(video,{enableTracking});
+setupCloudReview(video);
 let objectURL;
 let detector;
 let enabled = false;

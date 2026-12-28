@@ -1,4 +1,5 @@
 """Bowline loopback-only persistence and static server."""
+from cloud_review import review as cloud_review, credentials, ReviewError
 import argparse
 import json
 import math
@@ -96,6 +97,7 @@ class Handler(SimpleHTTPRequestHandler):
         if self.headers.get('Host','') not in (f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}'):
             return self.reply(403,{'error':'Local host required'})
         route=self.route()
+        if route=='/api/cloud/status': return self.reply(200,{'configured':bool(credentials()),'provider':'OpenAI','model':'gpt-5.4-mini'})
         if route=='/api/health': return self.reply(200,{'status':'ok','storage':'sqlite','localOnly':True})
         if route=='/api/reviews':
             with self.db() as db: rows=db.execute('SELECT id, created_at, report FROM reviews ORDER BY created_at DESC LIMIT 200').fetchall()
@@ -115,6 +117,15 @@ class Handler(SimpleHTTPRequestHandler):
         return self.reply(405,{'error':'Use GET'})
     def do_POST(self):
         if not self.allowed_write(): return self.reply(403,{'error':'Same-origin local requests only'})
+        if self.route()=='/api/cloud/review':
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                if not 0<size<=LIMIT:return self.reply(413,{'error':'Cloud request exceeds 2 MB'})
+                if self.headers.get_content_type()!='application/json':return self.reply(415,{'error':'Use application/json'})
+                data=json.loads(self.rfile.read(size))
+                return self.reply(200,cloud_review(data))
+            except ReviewError as e:return self.reply(e.status,{'error':str(e)})
+            except (ValueError,UnicodeError,TypeError,RecursionError):return self.reply(400,{'error':'Invalid cloud review request'})
         if self.route()!='/api/reviews': return self.reply(404,{'error':'Unknown endpoint'})
         try:
             size=int(self.headers.get('Content-Length','0'))

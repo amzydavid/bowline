@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>Cloud review integration test</title><pre id="out">Running real cloud reviews…</pre><script type="module">
+import {captureFrames,renderCloudReview} from '../cloud-review.js';
+const checks=[],out=document.getElementById('out');let status='failed';
+const check=(v,t)=>{if(!v)throw Error(t);checks.push(t);out.textContent=JSON.stringify({status:'running',checks},null,2);};
+try{
+ check((await (await fetch('/api/cloud/status')).json()).configured,'Server reads private credentials without returning them');
+ for(const id of ['jig','stroh']){
+  const frames=await captureFrames(`../media/${id}-performance.mp4`,10);
+  check(frames.length===8&&frames[0].time===10&&frames[7].time===15,`${id}: eight decoded frames at 10–15s`);
+  const payload={frames,label:id==='jig'?'Swallowtail Jig':'Stroh violin at St Cecilia’s Hall',context:{exercise:'performance',instrument:id==='stroh'?'Stroh violin':'fiddle'}};
+  const response=await fetch('/api/cloud/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}),result=await response.json();
+  check(response.ok,`${id}: real OpenAI request succeeded (${result.error||'ok'})`);
+  check(result.checks.length===3&&!result.independentlyValidated,`${id}: three contextual checks; no validation claim`);
+  check(result.checks.every(c=>c.timestamps.every(t=>frames.some(f=>f.time===t))),`${id}: timestamps tied to submitted footage`);
+  const el=document.createElement('div');renderCloudReview(el,result,null);document.body.append(el);check(el.querySelectorAll('.cloud-check').length===3,`${id}: actual AI checks render`);
+  await fetch('/__save_demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,result})});
+ }
+ status='passed';
+}catch(e){checks.push('ERROR '+e.message);}
+const result={status,checks};out.textContent=JSON.stringify(result,null,2);await fetch('/__cloud_test_result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});
+</script>

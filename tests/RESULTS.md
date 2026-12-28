@@ -142,3 +142,19 @@ Overlay logic checks passed on December 21, 2026 using the Node execution tool a
 The pinned MediaPipe 0.10.21 module URL returned HTTP 200.
 
 Real browser playback, model initialization, actual joint detection, and visual alignment remain unverified: the computer/browser host was unavailable. Follow the README's three manual steps with a real clip before relying on alignment. Logic checks do not substitute for those checks.
+
+## Cloud review integration
+
+- 12 Python cloud tests passed: frame/context bounds, JPEG validation, ordered timestamps, no invented timestamps or numerical grades, abstention, quota handling, mocked success and media-free result caching.
+- 13 Chrome UI checks passed with real decoded frames and explicitly mocked quota responses. Each sample submits different actual footage at 10–15s, keeps its instrument context, and displays errors without fake results. Personal upload uses the same cloud route.
+- 8 existing independent-validation evaluator tests passed.
+- Real OpenAI key authentication passed. The first real eight-frame Jig review returned HTTP 429; a follow-up diagnostic confirmed `credit_balance_exhausted`. Successful live cloud inference has NOT passed; no cached demo grades were created. Stroh live inference was not attempted after the provider error.
+- The interface remains video-first with expandable explanations. Cloud inference is wired through the server; hosting/database migration is not complete.
+
+## Current comparison page
+
+The main page now loads `compare-app.js`, replacing the old analysis/dashboard interface. Old workflow browser results describe the archived interface, not the current page.
+
+19 real Chrome checks passed in `comparison-browser.html`: both sample videos decode; actual MediaPipe Full tracking starts; a replacement personal upload loads; identical frames give matching angles; canvas dimensions and paused model coordinates match; mobile width avoids overflow; resizing retains overlay alignment; start offsets persist through linked seeking; slow motion affects both videos; playback remains synchronized; pause freezes both; toggling tracking clears/restarts overlays; a comparison PNG downloads; no cloud API requests occur.
+
+HTML nesting, unique IDs, JavaScript syntax, and whitespace checks passed. Desktop and mobile layouts were inspected. These checks validate software behavior, not pose accuracy or good technique.

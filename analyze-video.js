@@ -38,7 +38,7 @@ export function setupPassageAnalysis(video,{enableTracking}={}){
     $('technique-verdict').textContent=judgment.verdict==='insufficient-evidence'?'Record a clearer passage':'Review these moments';
     const reference=judgment.referenceAssessment;
     $('reference-assessment').replaceChildren();$('reference-assessment').dataset.status=reference?.status||'not-configured';
-    if(reference){
+    if(reference&&reference.status!=='not-configured'){
       const heading=document.createElement('h4'),reason=document.createElement('p');
       const labels={'not-configured':'Overall technique: not graded','not-assessed':'Reference comparison withheld','review-needed':'Reference comparison: needs review','outside-reference':'Outside the supplied elbow-angle range','within-reference':'Within the supplied elbow-angle range'};
       heading.textContent=labels[reference.status]||'Reference comparison unavailable';reason.textContent=reference.reason;$('reference-assessment').append(heading,reason);
@@ -54,9 +54,11 @@ export function setupPassageAnalysis(video,{enableTracking}={}){
       const card=document.createElement('article'),heading=document.createElement('h4'),explanation=document.createElement('p'),next=document.createElement('p');
       card.className='technique-check';card.dataset.status=check.status;heading.textContent=check.title;
       explanation.textContent=check.explanation;next.textContent=check.nextStep;card.append(heading);
-      if(check.principle){const p=document.createElement('p');p.className='coaching-principle';p.textContent=check.principle;card.append(p);}
-      card.append(explanation,next);
-      if(check.sources){const p=document.createElement('p');p.className='coaching-sources';p.append(document.createTextNode('Teaching sources: '));check.sources.map(source=>TEACHING_SOURCES.find(known=>known.id===source.id&&known.url===source.url)).filter(Boolean).forEach((source,index)=>{if(index)p.append(document.createTextNode(' · '));const a=document.createElement('a');a.textContent=source.title;a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';p.append(a);});card.append(p);}
+      const detail=document.createElement('details'),detailLabel=document.createElement('summary');detailLabel.textContent='Why this matters';detail.append(detailLabel);
+      if(check.principle){const p=document.createElement('p');p.className='coaching-principle';p.textContent=check.principle;detail.append(p);}
+      card.append(next);detail.append(explanation);
+      if(check.sources){const p=document.createElement('p');p.className='coaching-sources';p.append(document.createTextNode('Teaching sources: '));check.sources.map(source=>TEACHING_SOURCES.find(known=>known.id===source.id&&known.url===source.url)).filter(Boolean).forEach((source,index)=>{if(index)p.append(document.createTextNode(' · '));const a=document.createElement('a');a.textContent=source.title;a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';p.append(a);});detail.append(p);}
+      card.append(detail);
       const times=[...(check.evidence?.timestampsSeconds||[]),...(check.evidence?.intervalsSeconds||[]).flat()].filter(Number.isFinite);
       for(const time of [...new Set(times)].slice(0,6)){
         const jump=document.createElement('button');jump.type='button';jump.textContent=`View ${time.toFixed(2)}s`;
@@ -111,7 +113,7 @@ export function setupPassageAnalysis(video,{enableTracking}={}){
     video.pause();report=null;$('analysis-report').hidden=true;controller=new AbortController();const signal=controller.signal,run=++version;controls();
     const decoder=document.createElement('video');decoder.muted=true;decoder.playsInline=true;decoder.preload='auto';decoder.setAttribute('aria-hidden','true');decoder.className='analysis-decoder';document.body.append(decoder);
     try{
-      $('analysis-status').textContent='Loading on-device AI and a separate local decoder. The inspection frame stays in place.';
+      $('analysis-status').textContent='Loading local analysis…';
       if(enableTracking)await enableTracking();if(signal.aborted)throw abortError();
       const detector=await getPoseDetector();if(signal.aborted)throw abortError();
       const identity=await identifyVideo($('upload').files[0]);if(signal.aborted)throw abortError();
@@ -131,7 +133,7 @@ export function setupPassageAnalysis(video,{enableTracking}={}){
       report={schemaVersion:1,type:'bowline-passage-analysis',createdAt:new Date().toISOString(),model:detector.bowlineModelInfo,source:{...identity,width:canvas.width,height:canvas.height,durationSeconds:video.duration},range:{requestedStartSeconds:start,requestedEndSeconds:start+intervals/PASSAGE_POLICY.samplesPerSecond,startSeconds:samples[0].timestampSeconds,endSeconds:samples.at(-1).timestampSeconds},...summarizePassage(samples,canvas.width,canvas.height,ctx),samples};
       report.judge=assessTechnique(samples,canvas.width,canvas.height,ctx);
       renderReport();
-      $('analysis-status').textContent='Analysis complete. No video or frames were uploaded. Save to your local database or export to keep this report.';
+      $('analysis-status').textContent='Done. Review your feedback below.';
     }catch(error){if(run===version){report=null;$('analysis-status').textContent=error.name==='AbortError'?'Analysis cancelled.':`Analysis could not complete: ${error.message}`;}}
     finally{decoder.pause();decoder.removeAttribute('src');decoder.load();decoder.remove();if(run===version){controller=null;controls();}}
   });

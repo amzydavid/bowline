@@ -9,7 +9,7 @@ try{
  async function choose(blob){const transfer=new win.DataTransfer();transfer.items.add(new win.File([blob],'personal-test.mp4',{type:'video/mp4'}));$('upload').files=transfer.files;$('upload').dispatchEvent(new win.Event('change'));await wait(()=>video.readyState>=2&&!$('track').disabled,'Uploaded video decoded');}
  await wait(()=>$('storage-status').textContent.includes('connected'),'Database connected');
  check(!doc.querySelector('.manual-review-tools').open,'Manual annotation clutter collapsed by default');
- check($('video').compareDocumentPosition(doc.querySelector('[data-inline-demo]'))&win.Node.DOCUMENT_POSITION_FOLLOWING,'Personal upload comes before demonstrations');
+ check(doc.querySelector('[data-inline-demo]').compareDocumentPosition($('video'))&win.Node.DOCUMENT_POSITION_FOLLOWING,'Demonstrations come before personal upload');
  await choose(jig);video.currentTime=10;await wait(()=>!video.seeking,'Seek finished');
  const form=$('analysis-context');form.elements.namedItem('string').value='D';form.elements.namedItem('exercise').value='scale';form.dispatchEvent(new win.Event('change'));
  $('analyze-passage').click();await wait(()=>!$('analysis-report').hidden||$('analysis-status').textContent.includes('could not complete'),()=>$('analysis-status').textContent);

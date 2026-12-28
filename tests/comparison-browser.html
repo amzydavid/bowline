@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>Bowline comparison checks</title><pre id="out">Running…</pre><iframe id="app" src="../index.html" style="width:1200px;height:950px"></iframe>
+<script type="module">
+import {getPoseDetector} from '../pose-model.js';
+const frame=document.getElementById('app'),out=document.getElementById('out'),checks=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));let status='failed';
+function check(ok,text){if(!ok)throw Error(text);checks.push(text);out.textContent=JSON.stringify({status:'running',checks},null,2);}
+async function wait(fn,label,limit=120000){const started=Date.now();while(!fn()){if(Date.now()-started>limit)throw Error(label);await sleep(100);}}
+try{
+ await wait(()=>frame.contentDocument?.getElementById('video-b')?.readyState>=2,'Both samples decode');
+ const win=frame.contentWindow,doc=frame.contentDocument,$=id=>doc.getElementById(id),a=$('video-a'),b=$('video-b');
+ await wait(()=>!$('reset-samples').disabled&&$('points-a').textContent==='3/3 points','Actual Full model tracking starts');
+ check(a.videoWidth>0&&b.videoWidth>0,'Both original sample videos load');
+ check(!doc.querySelector('#analysis-context,#review-form,#cloud-analyze,#analysis-history'),'Old grading, cloud and manual forms removed from main page');
+ check(!doc.querySelector('.help').open,'Instructions collapsed');
+ const blob=await(await fetch('../media/jig-performance.mp4')).blob(),transfer=new win.DataTransfer();transfer.items.add(new win.File([blob],'second-attempt.mp4',{type:'video/mp4'}));$('upload-b').files=transfer.files;$('upload-b').dispatchEvent(new win.Event('change'));
+ await wait(()=>$('name-b').textContent==='second-attempt.mp4'&&!$('play').disabled&&b.readyState>=2,'Second panel accepts upload');
+ check($('name-b').textContent==='second-attempt.mp4','Either comparison can use a personal clip');
+ const seek=async(id,time)=>{$(`seek-${id}`).value=time;$(`seek-${id}`).dispatchEvent(new win.Event('input'));await wait(()=>!$(`video-${id}`).seeking&&Math.abs($(`video-${id}`).currentTime-time)<.03,'Individual seek');await sleep(150);};
+ await seek('a',10);await seek('b',10);
+ check($('angle-a').textContent===$('angle-b').textContent&&$('angle-a').textContent!=='Elbow —','Identical frames produce matching elbow measurements');
+ const detector=await getPoseDetector(),points=detector.detect(a).landmarks[0],canvas=$('overlay-a');
+ const aligned=()=>[12,14,16].every(i=>{const p=points[i],rgba=canvas.getContext('2d').getImageData(Math.round(p.x*canvas.width),Math.round(p.y*canvas.height),1,1).data;return rgba[3]>0&&rgba[1]>150;});
+ check(canvas.width===a.videoWidth&&canvas.height===a.videoHeight,'Canvas matches intrinsic video dimensions');check(aligned(),'Paused overlay markers match model coordinates');
+ frame.style.width='460px';await sleep(400);check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'Mobile layout has no horizontal overflow');check(aligned(),'Resize preserves marker alignment');frame.style.width='1200px';await sleep(200);
+ $('start-a').click();await wait(()=>!a.seeking&&!b.seeking,'First alignment finishes');await seek('b',12);$('start-b').click();await wait(()=>!a.seeking&&!b.seeking,'Second alignment finishes');
+ $('timeline').value=2;$('timeline').dispatchEvent(new win.Event('input'));await wait(()=>!a.seeking&&!b.seeking,'Linked seek finishes');
+ check(Math.abs(a.currentTime-12)<.03&&Math.abs(b.currentTime-14)<.03,'Start-here offsets persist during linked scrubbing');
+ $('speed').value='0.5';$('speed').dispatchEvent(new win.Event('change'));check(a.playbackRate===.5&&b.playbackRate===.5,'Slow motion applies to both clips');
+ $('play').click();await wait(()=>!a.paused&&!b.paused,'Both play');await sleep(900);check(Math.abs((a.currentTime-10)-(b.currentTime-12))<.3,'Playback stays synchronized across offsets');$('play').click();await wait(()=>a.paused&&b.paused,'Both pause');const paused=a.currentTime;await sleep(250);check(Math.abs(a.currentTime-paused)<.02,'Pause freezes both clips');
+ $('markers').checked=false;$('markers').dispatchEvent(new win.Event('change'));await sleep(100);check($('points-a').textContent==='0/3 points'&&$('angle-a').textContent==='Elbow —','Tracking off clears measurements');
+ check(!canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data.some((v,i)=>i%4===3&&v),'Tracking off clears overlay');
+ $('markers').checked=true;$('markers').dispatchEvent(new win.Event('change'));await wait(()=>$('points-a').textContent==='3/3 points','Tracking restarts');check(true,'Tracking can be re-enabled');
+ let download='';const text=[],fill=win.CanvasRenderingContext2D.prototype.fillText;win.CanvasRenderingContext2D.prototype.fillText=function(value,...args){text.push(value);return fill.call(this,value,...args);};const click=win.HTMLAnchorElement.prototype.click;win.HTMLAnchorElement.prototype.click=function(){download=this.download;};$('save-image').click();await wait(()=>!!download,'Comparison export');win.HTMLAnchorElement.prototype.click=click;win.CanvasRenderingContext2D.prototype.fillText=fill;check(text.some(t=>t.includes('Katy Adelson')&&t.includes('CC BY 3.0')),'Sample attribution is included in the exported image');check(download==='bowline-comparison.png','Save image creates a comparison PNG');
+ check(!win.performance.getEntriesByType('resource').some(r=>r.name.includes('/api/cloud/')),'Comparison does not call cloud AI or consume API credit');
+ status='passed';
+}catch(error){checks.push('ERROR '+error.message);}
+const result={status,checks};out.textContent=JSON.stringify(result,null,2);await fetch('/__comparison_result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});
+</script>
