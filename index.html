@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bowline — Compare your movement</title><link rel="stylesheet" href="style.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bowline — Compare your movement</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="showcase.css"></head>
 <body>
 <main>
- <header><h1>Bowline<span>.</span></h1><p>See what changed.</p></header>
+ <header><h1>Bowline<span>.</span></h1><button id="watch-demo" type="button">Watch demo · 15s</button></header>
+<div id="hero-score" class="hero-score" role="img" aria-label="Flowing musical notes"></div>
  <section aria-labelledby="compare-title">
   <div class="section-heading"><h2 id="compare-title">Compare your movement</h2><button id="reset-samples" type="button">Try the samples</button></div>
   <div class="comparison-grid">
@@ -25,8 +26,8 @@
   <p id="status" role="status">Loading samples…</p>
  </section>
  <details class="help"><summary>How to compare</summary><p>Choose two clips. Find the same movement with each slider, then press Start here. Play both to compare arm positions and hand paths.</p><p>Numbers describe the camera image, not a technique grade. Use similar camera angles. Missing or uncertain joints are hidden.</p><p>Your videos stay in your browser. Tracking downloads a model; no API key is needed.</p></details>
- <div id="hero-score" class="hero-score" role="img" aria-label="Flowing musical notes"></div>
  <footer><span>Bowline · Movement, made visible.</span><details><summary>Sample credits</summary><p><a href="https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm" target="_blank" rel="noopener noreferrer">Swallowtail Jig · Katy Adelson</a><br><a href="https://commons.wikimedia.org/wiki/File:Stroh_violin_-_St_Cecilia%27s_Hall.webm" target="_blank" rel="noopener noreferrer">Stroh violin · St Cecilia’s Hall, performer Luisa Brown</a><br><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a> · Muted excerpts with tracking added. No endorsement.</p></details></footer>
 </main>
+<dialog id="showcase-dialog" aria-label="Bowline showcase"><button id="close-demo" type="button" autofocus aria-label="Close demo">Close ×</button><video id="showcase-video" controls playsinline preload="metadata" poster="./media/bowline-quickstart.jpg" aria-label="15-second Bowline showcase"><source src="./media/bowline-quickstart.mp4" type="video/mp4"><track kind="captions" src="./media/bowline-quickstart.vtt" srclang="en" label="English"></video><details class="showcase-credits"><summary>Credits</summary><p>Performance excerpts: <a href="https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm" target="_blank" rel="noopener noreferrer">Katy Adelson</a> and <a href="https://commons.wikimedia.org/wiki/File:Stroh_violin_-_St_Cecilia%27s_Hall.webm" target="_blank" rel="noopener noreferrer">St Cecilia’s Hall: all things musical instruments · Luisa Brown</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. Muted, excerpted, with tracking and interface edits. No endorsement.</p></details></dialog>
 <script type="module" src="compare-app.js"></script>
 </body></html>

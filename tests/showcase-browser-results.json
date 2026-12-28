@@ -1,0 +1,20 @@
+{
+  "status": "passed",
+  "checks": [
+    "Hero sits directly below header",
+    "Hero travels 2.5x faster",
+    "Repeated tiles cover the viewport through the loop",
+    "Four consecutive score tiles",
+    "Decorative score actually moves",
+    "Watch demo opens accessible video dialog",
+    "Opening showcase pauses comparison clips",
+    "Replacement showcase is 15 seconds",
+    "Video retains playback controls",
+    "Showcase actually plays",
+    "Closing dialog pauses showcase",
+    "OS reduced motion stops decorative animation",
+    "No decorative animation pause button",
+    "Phone layout avoids horizontal overflow",
+    "Phone showcase fits the viewport"
+  ]
+}

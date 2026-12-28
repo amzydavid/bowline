@@ -88,3 +88,10 @@ async function samples(){const version=++sampleVersion;$('reset-samples').disabl
 $('reset-samples').addEventListener('click',samples);
 window.addEventListener('pagehide',()=>{pause();clips.forEach(c=>{if(c.url)URL.revokeObjectURL(c.url);});});
 samples();
+
+// This control plays the product video; decorative score motion has no button.
+const showcaseDialog=$('showcase-dialog'),showcaseVideo=$('showcase-video');
+$('watch-demo').addEventListener('click',()=>{pause();showcaseDialog.showModal();showcaseVideo.currentTime=0;showcaseVideo.play().catch(()=>{});});
+$('close-demo').addEventListener('click',()=>showcaseDialog.close());
+showcaseDialog.addEventListener('close',()=>showcaseVideo.pause());
+showcaseDialog.addEventListener('click',event=>{if(event.target===showcaseDialog){const r=showcaseDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)showcaseDialog.close();}});

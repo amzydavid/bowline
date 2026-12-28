@@ -158,3 +158,9 @@ The main page now loads `compare-app.js`, replacing the old analysis/dashboard i
 19 real Chrome checks passed in `comparison-browser.html`: both sample videos decode; actual MediaPipe Full tracking starts; a replacement personal upload loads; identical frames give matching angles; canvas dimensions and paused model coordinates match; mobile width avoids overflow; resizing retains overlay alignment; start offsets persist through linked seeking; slow motion affects both videos; playback remains synchronized; pause freezes both; toggling tracking clears/restarts overlays; a comparison PNG downloads; no cloud API requests occur.
 
 HTML nesting, unique IDs, JavaScript syntax, and whitespace checks passed. Desktop and mobile layouts were inspected. These checks validate software behavior, not pose accuracy or good technique.
+
+## Faster hero and 15-second showcase
+
+The arpeggio is directly beneath the header, flows 2.5× faster, and uses four contiguous compact tiles. The score’s displayed musical tempo and vertical note placements remain unchanged. Reduced-motion disables decorative motion; there is no animation pause button.
+
+15 real Chrome showcase checks passed: top placement, travel speed, loop coverage, actual movement, video dialog opening/playback/close, comparison pausing, 15-second metadata, standard video controls, reduced-motion behavior, and phone layout. The current comparison interface is shown with actual sample videos and real MediaPipe overlays. The film is 1280×800 H.264 at30fps, silent, and closes with the Bowline text wordmark. Sample credits are available beside its player. No generated technique grades or new music were added.

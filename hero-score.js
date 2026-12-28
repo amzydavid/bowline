@@ -11,6 +11,8 @@ export const SCORE_NOTES = [
   [668,93], [687,100], [706,107], [725,113],
 ];
 export const TEMPO = 85;
+// Decorative travel speed is independent of the printed musical tempo.
+export const VISUAL_SPEED = 2.5;
 
 export function setupHeroScore(container) {
   const ns = 'http://www.w3.org/2000/svg';
@@ -22,9 +24,9 @@ export function setupHeroScore(container) {
   };
   const flow = document.createElement('div');
   flow.className = 'score-flow';
-  flow.style.setProperty('--score-duration',`${36 * 60 / TEMPO}s`);
+  flow.style.setProperty('--score-duration',`${36 * 60 / TEMPO / VISUAL_SPEED}s`);
   container.append(flow);
-  const svg = element('svg', {viewBox:'0 0 780 136', 'aria-hidden':'true'}, flow);
+  const svg = element('svg', {viewBox:'62 6 676 102', 'aria-hidden':'true'}, flow);
   const staff = element('g', {class:'score-staff'}, svg);
   [50,57,64,71,78].forEach(y => element('line', {x1:0, x2:780, y1:y, y2:y}, staff));
   [67,153,238,316,400,484,567,645,735,738].forEach(x => element('line', {x1:x,x2:x,y1:50,y2:78}, staff));
@@ -39,15 +41,18 @@ export function setupHeroScore(container) {
   SCORE_NOTES.forEach(([x, originalY], index) => {
     const y = originalY - 29;
     const group = element('g', {class:'score-note'}, svg);
-    group.style.setProperty('--note-delay',`${(index+4)*60/TEMPO}s`);
+    group.style.setProperty('--note-delay',`${(index+4)*60/TEMPO/VISUAL_SPEED}s`);
     for (let ledger = 85; ledger <= y + 2; ledger += 7) {
       element('line', {x1:x-7,x2:x+7,y1:ledger,y2:ledger,class:'score-ledger'}, group);
     }
     element('line', {x1:x+3.6,x2:x+3.6,y1:y-26,y2:y}, group);
     element('ellipse', {cx:x,cy:y,rx:4.5,ry:3,transform:`rotate(-20 ${x} ${y})`}, group);
   });
-  // Duplicate the entire score so one copy enters as the other leaves.
-  // CSS moves exactly one tile width; the loop boundary has no empty gap.
-  const copy = svg.cloneNode(true);
-  copy.classList.add('score-copy'); flow.append(copy);
+  // Crop the opening/rest margin visually, keeping every supplied note's
+  // vertical placement. Four tight tiles fill a wide viewport during travel.
+  // Advancing exactly one tile makes the wrap seamless.
+  for (let index = 0; index < 3; index++) {
+    const copy = svg.cloneNode(true);
+    copy.classList.add('score-copy'); flow.append(copy);
+  }
 }

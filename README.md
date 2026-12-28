@@ -41,3 +41,9 @@ The older cloud integration authenticated successfully, but live inference was b
 ## Sample footage
 
 The workspace already contains the two authorized sample recordings. A fresh clone requires restoring the samples with `python3 scripts/download-demos.py` and preparing the playing-only copies using `scripts/prepare-jig-demo.py` and `scripts/prepare-stroh-demo.py` (optional PyAV dependency). See [media attribution](media/ATTRIBUTION.md). They are licensed CC BY 3.0 works, not public-domain footage. Sample credits remain available in the page footer and are included in exported comparisons containing those samples. Uploaded videos receive no sample attribution.
+
+## Short showcase
+
+**Watch demo · 15s** opens the current product showcase with standard video controls, captions, sample credits, and a plain Bowline closing wordmark. Closing the dialog pauses its video. The decorative score is above the comparison and travels 2.5× faster with compact repeated tiles; operating-system reduced motion disables its animation automatically.
+
+Rebuild the silent film with `python3 scripts/record-showcase.py` and `python3 scripts/finish-showcase.py` (the finishing script requires optional PyAV). These tools use an isolated browser profile/database and only the authorized sample recordings. They are not runtime dependencies.

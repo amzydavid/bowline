@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Bowline showcase renderer</title><style>body{margin:0;background:#000;color:#aaa;font:12px monospace}canvas{display:block;width:min(100%,1280px);height:auto}p{margin:12px}</style></head>
+<body><canvas id="film" width="1280" height="800"></canvas><p id="state">Preparing showcase…</p>
+<script type="module">
+const canvas=document.getElementById('film'),ctx=canvas.getContext('2d'),state=document.getElementById('state');
+const W=1280,H=800,DURATION=15;
+let reported=false;
+async function reportError(error){if(reported)return;reported=true;const text=String(error?.message||error);state.textContent=text;document.title='SHOWCASE ERROR';try{await fetch('/__showcase/error',{method:'POST',body:text});}catch{}}
+window.addEventListener('error',event=>reportError(event.error||event.message));
+window.addEventListener('unhandledrejection',event=>reportError(event.reason));
+const ease=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
+const font='ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace';
+const black=c=>{c.globalAlpha=1;c.fillStyle='#000';c.fillRect(0,0,W,H);};
+function centeredText(c,text,y,size=68,alpha=1){c.save();c.globalAlpha=alpha;c.font=`400 ${size}px ${font}`;c.textBaseline='middle';c.textAlign='center';c.fillStyle='#f6f4f9';c.fillText(text,W/2,y);c.restore();}
+function wordmark(c,progress=1){
+ const alpha=ease(Math.min(1,progress/.18));
+ c.save();c.globalAlpha=alpha;c.font=`400 112px ${font}`;c.textBaseline='middle';c.textAlign='left';
+ const body='Bowline',dot='.',width=c.measureText(body+dot).width,x=(W-width)/2,y=H/2+8*(1-alpha);
+ c.fillStyle='#f5f3f8';c.fillText(body,x,y);c.fillStyle='#bca4ff';c.fillText(dot,x+c.measureText(body).width,y);c.restore();
+}
+async function postImage(path){const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('Could not encode preview image');const response=await fetch(path,{method:'POST',headers:{'Content-Type':'image/png'},body:blob});if(!response.ok)throw Error('Could not save preview image');}
+try{
+ const response=await fetch('/__showcase/manifest');if(!response.ok)throw Error('Showcase manifest unavailable');
+ const manifest=await response.json();if(manifest.duration!==DURATION||!Array.isArray(manifest.frames))throw Error('Expected a 15-second showcase manifest');
+ const images=await Promise.all(manifest.frames.map(frame=>new Promise((resolve,reject)=>{
+  if(!/^f\d+\.jpg$/.test(frame.file))return reject(Error('Invalid showcase frame filename'));
+  const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(Error('Could not load '+frame.file));image.src='/__showcase/frames/'+frame.file;
+ })));
+ const groups=new Map(['compare','motion','slow','full'].map(scene=>[scene,manifest.frames.map((f,index)=>({...f,index})).filter(f=>f.scene===scene)]));
+ for(const [name,frames]of groups)if(!frames.length)throw Error('Missing actual UI footage: '+name);
+ let live=null;
+ if(manifest.liveUI===true){
+  const iframe=document.createElement('iframe');iframe.title='Actual Bowline interface being recorded';iframe.width=W;iframe.height=H;iframe.style.cssText='position:fixed;left:0;top:0;width:1280px;height:800px;border:0;z-index:0;pointer-events:none';canvas.style.position='relative';canvas.style.zIndex='1';state.style.position='relative';state.style.zIndex='1';
+  await new Promise((resolve,reject)=>{iframe.onload=resolve;iframe.onerror=()=>reject(Error('Could not open live comparison interface'));iframe.src='/index.html';document.body.append(iframe);});
+  const doc=iframe.contentDocument,win=iframe.contentWindow,style=doc.createElement('style');
+  style.textContent='#watch-demo{visibility:hidden!important}footer,.help{display:none!important}.hero-score{max-height:40px!important}header{padding-bottom:12px!important}main{padding-top:18px!important}.score-flow,.score-note{animation:none!important}';doc.head.append(style);
+  const started=performance.now();
+  while(!(['a','b'].every(id=>doc.getElementById('video-'+id)?.readyState>=2&&doc.getElementById('points-'+id)?.textContent==='3/3 points')&&!doc.getElementById('play').disabled)){
+   if(performance.now()-started>90000)throw Error('Live comparison tracking did not become ready');await new Promise(r=>setTimeout(r,100));
+  }
+  const videos=['a','b'].map(id=>doc.getElementById('video-'+id));videos.forEach(v=>{v.pause();v.currentTime=10;});
+  while(videos.some(v=>v.seeking)){if(performance.now()-started>90000)throw Error('Live sample seek did not finish');await new Promise(r=>setTimeout(r,50));}
+  live={iframe,doc,win,videos,initialFrames:videos.map(v=>v.getVideoPlaybackQuality?.().totalVideoFrames||0)};
+ }
+ function paintLive(c){
+  if(!live)return;
+  const {doc,win}=live;
+  for(const id of ['a','b']){
+   const video=doc.getElementById('video-'+id),overlay=doc.getElementById('overlay-'+id),r=video.getBoundingClientRect();
+   if(video.readyState>=2){c.drawImage(video,r.x,r.y,r.width,r.height);c.drawImage(overlay,r.x,r.y,r.width,r.height);}
+  }
+  function text(id,bg,color,center=false){
+   const el=doc.getElementById(id),r=el.getBoundingClientRect(),style=win.getComputedStyle(el);c.save();c.fillStyle=bg;c.fillRect(r.x+1,r.y+1,r.width-2,r.height-2);c.font=style.font||`11px ${font}`;c.fillStyle=color;c.textBaseline='middle';c.textAlign=center?'center':'left';c.fillText(el.textContent,center?r.x+r.width/2:r.x,r.y+r.height/2);c.restore();
+  }
+  for(const id of ['a','b']){const row=doc.querySelector('#clip-'+id+' .clip-tools').getBoundingClientRect(),button=doc.getElementById('start-'+id).getBoundingClientRect();c.save();c.fillStyle='#0c0b0e';c.fillRect(row.x+1,row.y+1,button.x-row.x-2,row.height-2);c.restore();text('angle-'+id,'#0c0b0e','#d7c7fc');text('points-'+id,'#0c0b0e','#98919f');}
+  text('time','#0c0b0e','#b5aebf');text('play','#c6b0ff','#160d25',true);
+  const speed=doc.getElementById('speed'),r=speed.getBoundingClientRect();c.save();c.fillStyle='#19161e';c.fillRect(r.x+2,r.y+2,r.width-4,r.height-4);c.font=`12px ${font}`;c.fillStyle='#ece8f2';c.textBaseline='middle';c.fillText(speed.selectedOptions[0].textContent,r.x+8,r.y+r.height/2);c.strokeStyle='#aaa2b5';c.lineWidth=1.3;c.beginPath();c.moveTo(r.right-12,r.y+r.height/2-2);c.lineTo(r.right-9,r.y+r.height/2+1);c.lineTo(r.right-6,r.y+r.height/2-2);c.stroke();c.restore();
+  for(const id of ['seek-a','seek-b','timeline']){
+   const input=doc.getElementById(id),r=input.getBoundingClientRect(),fraction=(Number(input.value)-Number(input.min||0))/Math.max(.001,Number(input.max)-Number(input.min||0)),x=r.x+7+(r.width-14)*fraction,y=r.y+r.height/2;c.save();c.fillStyle='#0c0b0e';c.fillRect(r.x-2,y-10,r.width+4,20);c.fillStyle='#77717e';c.fillRect(r.x,y-2,r.width,4);c.fillStyle='#bca4ff';c.fillRect(r.x,y-2,Math.max(0,x-r.x),4);c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill();c.restore();
+  }
+ }
+
+ const scenes=[
+  {id:'intro',start:0,end:1.1},
+  {id:'compare',start:1.1,end:4,title:'Two clips.'},
+  {id:'motion',start:4,end:7,title:'See the movement.'},
+  {id:'slow',start:7,end:10,title:'Slow it down.'},
+  {id:'full',start:10,end:12.5},
+  {id:'end',start:12.5,end:15}
+ ];
+ function sceneDraw(c,scene,progress,localTime){
+  black(c);
+  if(scene.id==='intro'){centeredText(c,'See what changed.',H/2,68,ease(localTime/.17));return;}
+  if(scene.id==='end'){wordmark(c,localTime);return;}
+  const frames=groups.get(scene.id),frame=frames[Math.min(frames.length-1,Math.floor(Math.max(0,Math.min(.999999,progress))*frames.length))],image=images[live?groups.get('compare')[0].index:frame.index];
+  // The source images are the real interface. Keep every playback control
+  // visible except for a restrained motion-detail crop in the middle beat.
+  const zoom=scene.id==='motion'?1.025+progress*.035:1+progress*.012;
+  const focusX=.5,focusY=scene.id==='slow'?.57:.48;
+  c.save();c.translate(W*focusX,H*focusY);c.scale(zoom,zoom);c.translate(-W*focusX,-H*focusY);c.drawImage(image,0,0,W,H);paintLive(c);c.restore();
+  if(scene.id==='slow'){
+   c.save();c.globalAlpha=ease(localTime/.15);c.textAlign='right';c.textBaseline='alphabetic';c.font=`400 34px ${font}`;c.fillStyle='#f6f4f9';c.fillText(scene.title,W-40,70);c.restore();
+  }else if(scene.title){
+   const gradient=c.createLinearGradient(0,H-160,0,H);gradient.addColorStop(0,'rgba(0,0,0,0)');gradient.addColorStop(1,'rgba(0,0,0,.93)');c.fillStyle=gradient;c.fillRect(0,H-160,W,160);
+   c.save();c.globalAlpha=ease(localTime/.15);c.textAlign='left';c.textBaseline='alphabetic';c.font=`400 46px ${font}`;c.fillStyle='#f6f4f9';c.fillText(scene.title,40,H-40+5*(1-ease(localTime/.15)));c.restore();
+  }
+ }
+ const previous=document.createElement('canvas');previous.width=W;previous.height=H;const previousCtx=previous.getContext('2d');
+ function draw(time){
+  const index=scenes.findIndex(s=>time<s.end),scene=scenes[index<0?scenes.length-1:index],local=time-scene.start,progress=Math.max(0,Math.min(1,local/(scene.end-scene.start)));
+  sceneDraw(ctx,scene,progress,local);
+  if(index>0&&local<.15){const prior=scenes[index-1];sceneDraw(previousCtx,prior,1,prior.end-prior.start);ctx.save();ctx.globalAlpha=1-ease(local/.15);ctx.drawImage(previous,0,0);ctx.restore();}
+ }
+ draw(15);await postImage('/__showcase/endcard');
+ sceneDraw(ctx,scenes[1],.5,1);await postImage('/__showcase/poster');
+ const mime=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+ if(!mime)throw Error('This browser cannot encode the showcase');
+ const stream=canvas.captureStream(30),recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5000000}),chunks=[];
+ window.showcaseOutputMime=recorder.mimeType||mime;
+ recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
+ const stopped=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=event=>reject(event.error||Error('Movie encoding failed'));});
+ if(live){live.doc.getElementById('speed').value='1';live.doc.getElementById('speed').dispatchEvent(new live.win.Event('change'));live.doc.getElementById('play').click();await new Promise(r=>setTimeout(r,30));if(live.videos.some(v=>v.paused))throw Error('Live comparison playback did not start');}
+ draw(0);recorder.start(500);const started=performance.now();let slowApplied=false,normalApplied=false;
+ await new Promise(resolve=>{function tick(now){const elapsed=Math.min(DURATION,(now-started)/1000);if(live&&elapsed>=7&&!slowApplied){live.doc.getElementById('speed').value='0.5';live.doc.getElementById('speed').dispatchEvent(new live.win.Event('change'));slowApplied=true;}if(live&&elapsed>=10&&!normalApplied){live.doc.getElementById('speed').value='1';live.doc.getElementById('speed').dispatchEvent(new live.win.Event('change'));normalApplied=true;}draw(elapsed);state.textContent=`Rendering ${elapsed.toFixed(1)} / 15s`;if(elapsed<DURATION)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
+ recorder.stop();await stopped;stream.getTracks().forEach(track=>track.stop());if(live)live.videos.forEach(v=>v.pause());
+ const actualMime=recorder.mimeType||mime,blob=new Blob(chunks,{type:actualMime});if(!blob.size)throw Error('Movie encoding produced no data');
+ const saved=await fetch('/__showcase/rendered',{method:'POST',headers:{'Content-Type':actualMime},body:blob});if(!saved.ok)throw Error('Could not save showcase movie');
+ state.textContent=`Complete · 15s · ${actualMime}`;document.title='SHOWCASE COMPLETE';window.showcaseComplete={duration:DURATION,mimeType:actualMime,bytes:blob.size,liveUI:!!live,liveVideoFrameCounts:live?live.videos.map((v,i)=>(v.getVideoPlaybackQuality?.().totalVideoFrames||0)-live.initialFrames[i]):null};
+}catch(error){await reportError(error);}
+</script></body></html>
