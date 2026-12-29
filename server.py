@@ -1,5 +1,6 @@
 """Bowline loopback-only persistence and static server."""
 from cloud_review import review as cloud_review, credentials, ReviewError
+from motion_store import validate_motion
 import argparse
 import json
 import math
@@ -99,6 +100,12 @@ class Handler(SimpleHTTPRequestHandler):
         route=self.route()
         if route=='/api/cloud/status': return self.reply(200,{'configured':bool(credentials()),'provider':'OpenAI','model':'gpt-5.4-mini'})
         if route=='/api/health': return self.reply(200,{'status':'ok','storage':'sqlite','localOnly':True})
+        if route=='/api/motion-reports':
+            with self.db() as db:rows=db.execute('SELECT id,created_at,report FROM motion_reports ORDER BY created_at DESC LIMIT 50').fetchall()
+            return self.reply(200,{'reports':[{'id':i,'createdAt':t,'source':json.loads(r)['source']} for i,t,r in rows]})
+        if route.startswith('/api/motion-reports/'):
+            with self.db() as db:row=db.execute('SELECT report,created_at FROM motion_reports WHERE id=?',(self.identity(),)).fetchone()
+            return self.reply(200,{'id':self.identity(),'createdAt':row[1],'report':json.loads(row[0])}) if row else self.reply(404,{'error':'Report not found'})
         if route=='/api/reviews':
             with self.db() as db: rows=db.execute('SELECT id, created_at, report FROM reviews ORDER BY created_at DESC LIMIT 200').fetchall()
             return self.reply(200,{'reviews':[{'id':i,'createdAt':t,'source':json.loads(r).get('source'),'status':json.loads(r).get('status'),'context':json.loads(r).get('context'),'filename':json.loads(r).get('source',{}).get('filename'),'string':json.loads(r).get('context',{}).get('string'),'verdict':json.loads(r).get('judge',{}).get('verdict')} for i,t,r in rows]})
@@ -117,6 +124,25 @@ class Handler(SimpleHTTPRequestHandler):
         return self.reply(405,{'error':'Use GET'})
     def do_POST(self):
         if not self.allowed_write(): return self.reply(403,{'error':'Same-origin local requests only'})
+        if self.route()=='/api/instrument-detection':
+            from instrument_detection import detect_instrument
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                if not 0<size<=LIMIT:return self.reply(413,{'error':'Detection request exceeds 2 MB'})
+                if self.headers.get_content_type()!='application/json':return self.reply(415,{'error':'Use application/json'})
+                data=json.loads(self.rfile.read(size));return self.reply(200,detect_instrument(data))
+            except ReviewError as e:return self.reply(e.status,{'error':str(e),'state':getattr(e,'state','cloud-unavailable'),'code':getattr(e,'code',None)})
+            except (ValueError,UnicodeError,TypeError,RecursionError):return self.reply(400,{'error':'Invalid instrument frames'})
+        if self.route()=='/api/motion-reports':
+            try:
+                size=int(self.headers.get('Content-Length','0'))
+                if not 0<size<=LIMIT:return self.reply(413,{'error':'Report exceeds 2 MB'})
+                if self.headers.get_content_type()!='application/json':return self.reply(415,{'error':'Use application/json'})
+                report=json.loads(self.rfile.read(size));validate_motion(report)
+            except (ValueError,UnicodeError,TypeError,RecursionError):return self.reply(400,{'error':'Invalid motion report'})
+            identity=str(uuid.uuid4());created=datetime.now(timezone.utc).isoformat()
+            with self.db() as db:db.execute('INSERT INTO motion_reports VALUES(?,?,?)',(identity,created,json.dumps(report,allow_nan=False)))
+            return self.reply(201,{'id':identity,'createdAt':created})
         if self.route()=='/api/cloud/review':
             try:
                 size=int(self.headers.get('Content-Length','0'))
@@ -136,15 +162,35 @@ class Handler(SimpleHTTPRequestHandler):
         identity=str(uuid.uuid4());created=datetime.now(timezone.utc).isoformat()
         with self.db() as db: db.execute('INSERT INTO reviews VALUES(?,?,?)',(identity,created,json.dumps(report,allow_nan=False)))
         return self.reply(201,{'id':identity,'createdAt':created})
+    def do_PUT(self):
+        if not self.allowed_write():return self.reply(403,{'error':'Same-origin local requests only'})
+        if not self.route().startswith('/api/motion-reports/'):return self.reply(404,{'error':'Unknown endpoint'})
+        try:
+            size=int(self.headers.get('Content-Length','0'))
+            if not 0<size<=LIMIT:return self.reply(413,{'error':'Report exceeds 2 MB'})
+            if self.headers.get_content_type()!='application/json':return self.reply(415,{'error':'Use application/json'})
+            report=json.loads(self.rfile.read(size));validate_motion(report)
+        except (ValueError,UnicodeError,TypeError,RecursionError):return self.reply(400,{'error':'Invalid motion report'})
+        with self.db() as db:
+            row=db.execute('SELECT report FROM motion_reports WHERE id=?',(self.identity(),)).fetchone()
+            if not row:return self.reply(404,{'error':'Report not found'})
+            if json.loads(row[0])['source']['id']!=report['source']['id']:return self.reply(409,{'error':'Source mismatch'})
+            db.execute('UPDATE motion_reports SET report=? WHERE id=?',(json.dumps(report,allow_nan=False),self.identity()))
+        return self.reply(200,{'id':self.identity(),'updated':True})
     def do_DELETE(self):
         if not self.allowed_write(): return self.reply(403,{'error':'Same-origin local requests only'})
+        if self.route().startswith('/api/motion-reports/'):
+            with self.db() as db:count=db.execute('DELETE FROM motion_reports WHERE id=?',(self.identity(),)).rowcount
+            return self.reply(200,{'deleted':True}) if count else self.reply(404,{'error':'Report not found'})
         if not self.route().startswith('/api/reviews/'): return self.reply(404,{'error':'Unknown endpoint'})
         with self.db() as db: count=db.execute('DELETE FROM reviews WHERE id=?',(self.identity(),)).rowcount
         return self.reply(200,{'deleted':True}) if count else self.reply(404,{'error':'Review not found'})
 
 def create_server(port=8000,database=None):
     path=Path(database) if database else ROOT/'data'/'bowline.sqlite3';path.parent.mkdir(parents=True,exist_ok=True)
-    with sqlite3.connect(path) as db: db.execute('CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, report TEXT NOT NULL)')
+    with sqlite3.connect(path) as db:
+        db.execute('CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, report TEXT NOT NULL)')
+        db.execute('CREATE TABLE IF NOT EXISTS motion_reports (id TEXT PRIMARY KEY, created_at TEXT NOT NULL, report TEXT NOT NULL)')
     server=ThreadingHTTPServer(('127.0.0.1',port),Handler);server.database=str(path);return server
 
 if __name__=='__main__':

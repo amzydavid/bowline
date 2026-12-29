@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {analyzeMotion,MOTION_PARAMETERS} from '../motion-analysis.js';
+const near=(a,b,tolerance=1e-8)=>assert.ok(Math.abs(a-b)<tolerance,`${a} should equal ${b}`);
+function frame(time,x=.65,y=.6,dx=0,scale=1){
+ const p=(x,y)=>({x:.5+(x-.5)*scale+dx,y:.5+(y-.5)*scale,visibility:.99,presence:.99});
+ const points=[];points[11]=p(.3,.3);points[12]=p(.5,.3);points[14]=p(.5,.5);points[16]=p(x,y);
+ return {timestampSeconds:time,personCount:1,points};
+}
+const steady=Array.from({length:41},(_,i)=>frame(i/10,.65+i*.001));
+let result=analyzeMotion(steady,1000,1000);
+assert.equal(result.quality.usable,41);assert.equal(result.timeline[0].speed,null);
+near(result.timeline[20].speed,.05);assert.equal(result.cycles.directionChanges,0);
+assert.equal(result.summary.speedUnit,'shoulder widths / second');
+const irregular=analyzeMotion([0,.08,.31,.49,.8].map(t=>frame(t,.65+.01*t)),1000,1000);
+for(const row of irregular.timeline.slice(1))near(row.speed,.05);near(irregular.summary.averageSpeed,.05);
+const translated=steady.map((_,i)=>frame(i/10,.65+i*.001,.6,.02));
+const scaled=steady.map((_,i)=>frame(i/10,.65+i*.001,.6,0,.7));
+const t=analyzeMotion(translated,1000,1000),s=analyzeMotion(scaled,1000,1000);
+result.timeline.forEach((p,i)=>{near(p.pathX,t.timeline[i].pathX);near(p.pathY,t.timeline[i].pathY);near(p.pathX,s.timeline[i].pathX);if(p.speed!==null){near(p.speed,t.timeline[i].speed);near(p.speed,s.timeline[i].speed);}});
+// Pixel geometry, rather than normalized x/y distances, controls aspect ratio.
+const wide=analyzeMotion([frame(0),frame(.2,.65,.62)],2000,1000);
+near(wide.timeline[0].pathY,.75);near(wide.timeline[1].speed,.25);
+const noLeft=steady.map(s=>({...s,points:s.points.map((p,i)=>i===11?null:p)}));
+const missing=analyzeMotion(noLeft,1000,1000);
+assert.equal(missing.quality.usable,41);assert.equal(missing.quality.normalizedFrames,0);assert.equal(missing.summary.averageSpeed,null);assert.ok(missing.timeline.every(r=>r.pathX===null&&r.speed===null));
+const ambiguous=analyzeMotion(steady.map(s=>({...s,personCount:2})),1000,1000);
+assert.equal(ambiguous.quality.usable,0);assert.equal(ambiguous.cycles.directionChanges,0);
+const duplicate=analyzeMotion([frame(0),frame(.1),frame(.1,.7),frame(.2)],1000,1000);
+assert.equal(duplicate.quality.duplicateFrames,2);assert.equal(duplicate.timeline[1].angle,null);assert.equal(duplicate.timeline[2].pathX,null);assert.equal(duplicate.timeline[3].speed,null);
+const gap=analyzeMotion([frame(0),frame(.1,.66),frame(2,.8),frame(2.1,.81)],1000,1000);
+assert.equal(gap.quality.segments,2);assert.equal(gap.timeline[2].speed,null);
+const seek=analyzeMotion([frame(2),frame(2.1,.66),frame(.2,.8),frame(.3,.81)],1000,1000);
+assert.equal(seek.quality.segments,2);assert.equal(seek.timeline[2].speed,null);
+const occluded=steady.map((s,i)=>i===15?{...s,points:s.points.map((p,j)=>j===16?{...p,visibility:.1}:p)}:s);
+const occlusion=analyzeMotion(occluded,1000,1000);assert.equal(occlusion.timeline[15].speed,null);assert.equal(occlusion.timeline[16].speed,null);
+const periodic=Array.from({length:121},(_,i)=>frame(i/20,.62+.08*Math.sin(2*Math.PI*i/20)));
+const cycle=analyzeMotion(periodic,1000,1000);
+assert.ok(cycle.cycles.directionChanges>=10&&cycle.cycles.directionChanges<=12);assert.ok(cycle.cycles.estimatedCycles>=4);assert.ok(cycle.cycles.events.every(e=>periodic.some(s=>s.timestampSeconds===e.time)));
+const stationary=Array.from({length:121},(_,i)=>frame(i/20,.65+.001*Math.sin(i*2)));
+assert.equal(analyzeMotion(stationary,1000,1000).cycles.directionChanges,0,'Small stationary jitter does not count as repetitions');
+assert.equal(analyzeMotion([null,{timestampSeconds:NaN}],1000,1000).quality.usable,0);
+assert.equal(analyzeMotion(steady,0,1000).quality.usable,0);
+assert.equal(analyzeMotion([],1000,1000).summary.elbowRangeDegrees,null);
+const tinyBaseline=steady.map(s=>({...s,points:s.points.map((p,i)=>i===11?{...s.points[12]}:p)}));assert.equal(analyzeMotion(tinyBaseline,1000,1000).quality.normalizedFrames,0);
+assert.equal(analyzeMotion(steady.map(s=>({...s,points:s.points.map(p=>p?{...p,x:2}:p)})),1000,1000).quality.usable,0);
+assert.ok(MOTION_PARAMETERS.reversalProminence>0);assert.ok(!('grade' in result));
+console.log('Motion analysis: normalization, true time deltas, gaps/seeks, ambiguity, cycle evidence and abstention checks passed.');

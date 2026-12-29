@@ -1,33 +1,22 @@
-<!doctype html>
-<html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bowline — Compare your movement</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="showcase.css"></head>
-<body>
-<main>
- <header><h1>Bowline<span>.</span></h1><button id="watch-demo" type="button">Watch demo · 15s</button></header>
-<div id="hero-score" class="hero-score" role="img" aria-label="Flowing musical notes"></div>
- <section aria-labelledby="compare-title">
-  <div class="section-heading"><h2 id="compare-title">Compare your movement</h2><button id="reset-samples" type="button">Try the samples</button></div>
-  <div class="comparison-grid">
-   <article class="clip" id="clip-a">
-    <div class="clip-heading"><h3 id="name-a">Swallowtail Jig</h3><label class="button" for="upload-a">Choose video</label><input class="file-input" id="upload-a" type="file" accept="video/*"></div>
-    <div class="video-stage"><video id="video-a" muted playsinline preload="auto" aria-label="First comparison video"></video><canvas id="overlay-a" aria-hidden="true"></canvas><span class="empty-hint" id="empty-a">Loading sample…</span></div>
-    <div class="clip-tools"><output id="angle-a">Elbow —</output><span id="points-a">0/3 points</span><button id="start-a" type="button" disabled>Start here</button></div>
-    <input class="clip-seek" id="seek-a" type="range" min="0" max="0" value="0" step="0.001" aria-label="Position first clip" disabled>
-   </article>
-   <article class="clip" id="clip-b">
-    <div class="clip-heading"><h3 id="name-b">Stroh violin</h3><label class="button" for="upload-b">Choose video</label><input class="file-input" id="upload-b" type="file" accept="video/*"></div>
-    <div class="video-stage"><video id="video-b" muted playsinline preload="auto" aria-label="Second comparison video"></video><canvas id="overlay-b" aria-hidden="true"></canvas><span class="empty-hint" id="empty-b">Loading sample…</span></div>
-    <div class="clip-tools"><output id="angle-b">Elbow —</output><span id="points-b">0/3 points</span><button id="start-b" type="button" disabled>Start here</button></div>
-    <input class="clip-seek" id="seek-b" type="range" min="0" max="0" value="0" step="0.001" aria-label="Position second clip" disabled>
-   </article>
-  </div>
-  <div class="playback"><button id="play" type="button" disabled>Play both</button><output id="time">0:00 / 0:00</output><input id="timeline" type="range" min="0" max="0" step="0.001" value="0" aria-label="Comparison position" disabled><label class="speed">Speed<select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select></label></div>
-  <div class="view-options"><label><input id="markers" type="checkbox" checked> Arm tracking</label><label><input id="trail" type="checkbox" checked> Hand path</label><button id="save-image" type="button" disabled>Save image</button></div>
-  <p id="status" role="status">Loading samples…</p>
- </section>
- <details class="help"><summary>How to compare</summary><p>Choose two clips. Find the same movement with each slider, then press Start here. Play both to compare arm positions and hand paths.</p><p>Numbers describe the camera image, not a technique grade. Use similar camera angles. Missing or uncertain joints are hidden.</p><p>Your videos stay in your browser. Tracking downloads a model; no API key is needed.</p></details>
- <footer><span>Bowline · Movement, made visible.</span><details><summary>Sample credits</summary><p><a href="https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm" target="_blank" rel="noopener noreferrer">Swallowtail Jig · Katy Adelson</a><br><a href="https://commons.wikimedia.org/wiki/File:Stroh_violin_-_St_Cecilia%27s_Hall.webm" target="_blank" rel="noopener noreferrer">Stroh violin · St Cecilia’s Hall, performer Luisa Brown</a><br><a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a> · Muted excerpts with tracking added. No endorsement.</p></details></footer>
-</main>
-<dialog id="showcase-dialog" aria-label="Bowline showcase"><button id="close-demo" type="button" autofocus aria-label="Close demo">Close ×</button><video id="showcase-video" controls playsinline preload="metadata" poster="./media/bowline-quickstart.jpg" aria-label="15-second Bowline showcase"><source src="./media/bowline-quickstart.mp4" type="video/mp4"><track kind="captions" src="./media/bowline-quickstart.vtt" srclang="en" label="English"></video><details class="showcase-credits"><summary>Credits</summary><p>Performance excerpts: <a href="https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm" target="_blank" rel="noopener noreferrer">Katy Adelson</a> and <a href="https://commons.wikimedia.org/wiki/File:Stroh_violin_-_St_Cecilia%27s_Hall.webm" target="_blank" rel="noopener noreferrer">St Cecilia’s Hall: all things musical instruments · Luisa Brown</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. Muted, excerpted, with tracking and interface edits. No endorsement.</p></details></dialog>
-<script type="module" src="compare-app.js"></script>
-</body></html>
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bowline — See how you move</title><link rel="stylesheet" href="style.css"></head><body><main>
+<header><h1>Bowline<span>.</span></h1><p>Movement, made visible.</p></header>
+<div id="hero-score" class="hero-score" role="img" aria-label="Flowing arpeggio"></div>
+<section aria-labelledby="workspace-title">
+<div class="section-heading"><h2 id="workspace-title">See how you move.</h2><button id="sample" type="button">Try sample</button></div>
+<div class="workspace"><div class="upload-bar"><label class="button" for="upload">Upload video</label><input id="upload" class="file-input" type="file"><span id="filename">Choose any video your browser can play.</span></div>
+<div class="video-stage"><video id="video" muted playsinline preload="auto" aria-label="Your movement video"></video><canvas id="overlay" aria-hidden="true"></canvas><div id="empty">Upload a clip or try the sample.</div></div>
+<div class="playback"><button id="play" type="button" disabled>Play</button><output id="time">0:00 / 0:00</output><input id="seek" type="range" min="0" max="0" step="0.001" value="0" aria-label="Video position" disabled><label>Speed<select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select></label></div>
+</div>
+<div class="analysis-actions"><button id="analyze" type="button" disabled>Analyze movement</button><button id="cancel" type="button" hidden>Cancel</button><span id="scope">Next 12 seconds</span></div>
+<p id="status" role="status">No sign-up. No subject restrictions.</p>
+<div class="instrument-line"><span id="instrument-status" role="status">Instrument check runs after upload.</span><button id="retry-detection" type="button" hidden>Retry AI check</button></div>
+<section id="results" hidden aria-label="Movement analysis">
+<div class="result-heading"><h2>Your movement</h2><button id="download" type="button">Download data</button></div>
+<div class="metrics"><article><h3>Elbow range</h3><strong id="angle-range">—</strong></article><article><h3>Average hand speed</h3><strong id="mean-speed">—</strong><span>shoulder widths / second</span></article><article><h3>Direction changes</h3><strong id="reversals">—</strong><span>estimated hand reversals</span></article></div>
+<div class="plots"><article><h3>Motion over time</h3><div class="chart-legend"><span>● Hand speed</span><span>● Elbow angle</span></div><svg id="motion-chart" viewBox="0 0 800 210" role="img" aria-label="Hand speed and elbow angle over the analyzed passage"></svg><label class="chart-scrub">Inspect moment<input id="chart-seek" type="range" min="0" max="0" step="0.001" aria-label="Inspect analyzed moment"></label><output id="moment-readout" class="plot-hint">—</output><div id="cycle-events" aria-label="Estimated direction-change moments"></div></article><article><h3>Hand path</h3><p class="plot-hint">Relative to your shoulder</p><svg id="path-chart" viewBox="0 0 360 260" role="img" aria-label="Shoulder-relative wrist path"></svg></article></div>
+<details class="method"><summary>Tracking details</summary><p id="quality"></p><p id="flow-status"></p><div id="flow-events"></div><p id="storage-status"></p><p>2D movement estimates, not technique grades. Cycles are inferred from wrist motion. Pixel agreement does not prove pose accuracy.</p><button id="delete-report" type="button" disabled>Delete saved data</button></details>
+</section>
+</section>
+<details class="method"><summary>How it works</summary><p>MediaPipe finds the right shoulder, elbow and wrist. Motion analysis measures changes across frames; optical flow checks local pixel movement. Missing or ambiguous points are left unmeasured.</p><p>Video stays in your browser. The AI instrument check sends up to four still frames to OpenAI. It checks visible violin/bowing evidence, not sound. Motion reports save to the server without images or video.</p></details>
+<footer><span>Bowline · Computer vision in motion.</span><details><summary>Sample credit</summary><p><a href="https://commons.wikimedia.org/wiki/File:Swallowtail_Jig_-_Irish_Fiddle_Tune!.webm" target="_blank" rel="noopener noreferrer">Katy Adelson · Swallowtail Jig</a> · <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. Silent excerpt with tracking added. No endorsement.</p></details></footer>
+</main><script type="module" src="motion-app.js"></script></body></html>

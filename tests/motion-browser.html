@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>Bowline motion integration checks</title><pre id="out">Running…</pre><iframe id="app" src="about:blank" style="width:1100px;height:1000px"></iframe><script type="module">
+const frame=document.getElementById('app'),out=document.getElementById('out'),checks=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));let status='failed',ids=[];
+const check=(ok,t)=>{if(!ok)throw Error(t);checks.push(t);out.textContent=JSON.stringify({status:'running',checks},null,2);};
+async function wait(fn,label,limit=120000){const start=Date.now();while(!fn()){if(Date.now()-start>limit)throw Error(typeof label==='function'?label():label);await sleep(100);}}
+try{
+ await fetch('/__mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'yes'})});frame.src='../index.html?motion-suite=final';
+ await wait(()=>frame.contentDocument?.getElementById('analyze')&&!frame.contentDocument.getElementById('analyze').disabled,'Sample initialized');
+ const win=frame.contentWindow,doc=frame.contentDocument,$=id=>doc.getElementById(id),v=$('video');
+ await wait(()=>$('instrument-status').textContent.includes('Violin visible'),'Violin-present UI branch');
+ check(doc.querySelectorAll('.video-stage video').length===1&&!doc.querySelector('.comparison-grid'),'Single-video workflow; no comparison panels');
+ check(!$('upload').hasAttribute('accept'),'File picker has no extension or subject allowlist');
+ check($('hero-score').previousElementSibling.tagName==='HEADER','Fast arpeggio remains at top');
+ v.currentTime=10;await wait(()=>!v.seeking,'Initial seek');$('analyze').click();await wait(()=>!$('results').hidden||$('status').textContent.includes('failed'),()=>$('status').textContent);
+ check(!$('results').hidden,'Actual MediaPipe passage analysis completes');await wait(()=>$('storage-status').textContent.includes('saved to the server')||$('storage-status').textContent.includes('unavailable'),'Report save');
+ check($('storage-status').textContent.includes('saved to the server'),'Analysis persists through real HTTP/SQLite backend');
+ const list=await(await fetch('/api/motion-reports')).json(),id=list.reports[0].id;ids.push(id);const saved=(await(await fetch('/api/motion-reports/'+id)).json()).report;
+ check(saved.samples.length>=140&&saved.analysis.timeline.length===saved.samples.length,'Timestamped frame samples and motion timeline retained');
+ check(saved.analysis.quality.usable>100&&saved.analysis.summary.averageSpeed!==null,'Actual arm detections produce normalized speed and elbow metrics');
+ check(saved.opticalFlow.checked+saved.opticalFlow.unavailable>0,'Classical optical-flow checks run on actual image pairs');
+ check(!$('motion-chart').querySelector('path').getAttribute('d').includes('NaN'),'Motion timeline renders finite values');
+ check($('path-chart').querySelectorAll('path').length===1,'One shoulder-relative hand-path plot');
+ $('chart-seek').value=12;$('chart-seek').dispatchEvent(new win.Event('input'));await wait(()=>!v.seeking,'Chart seek');check(Math.abs(v.currentTime-12)<.06,'Chart scrubbing seeks the original video');
+ const c=$('overlay');check(c.width===v.videoWidth&&c.height===v.videoHeight,'Canvas uses original video dimensions');frame.style.width='390px';await sleep(350);check(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'Mobile layout has no horizontal overflow');check(Math.abs(c.getBoundingClientRect().width-v.getBoundingClientRect().width)<1,'Resize keeps video and overlay rectangles aligned');frame.style.width='1100px';
+ $('play').click();await wait(()=>!v.paused,'Play');await sleep(300);$('play').click();check(v.paused,'Video pause works');$('speed').value='0.5';$('speed').dispatchEvent(new win.Event('change'));check(v.playbackRate===.5,'Slow motion works');
+ let downloaded='';const click=win.HTMLAnchorElement.prototype.click;win.HTMLAnchorElement.prototype.click=function(){downloaded=this.download;};$('download').click();await wait(()=>!!downloaded,'Data download');win.HTMLAnchorElement.prototype.click=click;check(downloaded==='bowline-motion-analysis.json','Saved analysis downloads as JSON');
+ $('delete-report').click();await wait(()=>$('storage-status').textContent.includes('deleted'),'Delete saved data');check((await fetch('/api/motion-reports/'+id)).status===404,'Saved data deletes through the backend');ids=[];
+ async function mode(m){await fetch('/__mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:m})});}
+ const blob=await(await fetch('../media/jig-performance.mp4')).blob();
+ async function upload(blob,name,type='application/octet-stream'){const transfer=new win.DataTransfer();transfer.items.add(new win.File([blob],name,{type}));$('upload').files=transfer.files;$('upload').dispatchEvent(new win.Event('change'));await wait(()=>v.readyState>=2&&!$('analyze').disabled,'Replacement upload');}
+ await mode('no');await upload(blob,'ordinary-upload.data');await wait(()=>$('instrument-status').textContent.includes('No violin detected'),'No-violin branch');check(!$('analyze').disabled,'No-violin result never blocks general movement analysis');check($('filename').textContent==='ordinary-upload.data','Playable generic filename/MIME accepted');check($('results').hidden,'New upload clears old analysis');
+ $('analyze').click();await sleep(150);$('cancel').click();await wait(()=>$('cancel').hidden,'Cancellation finished');check($('status').textContent.includes('cancelled'),'Analysis cancellation releases the decoder and controls');
+ $('analyze').click();await wait(()=>!$('results').hidden||$('status').textContent.includes('failed'),()=>$('status').textContent);check(!$('results').hidden,'Non-violin classification does not stop actual pose/motion analysis');
+ await mode('quota');await upload(blob,'another-video.bin');await wait(()=>$('instrument-status').textContent.includes('unavailable'),'Quota branch');check(!$('analyze').disabled&&!$('instrument-status').textContent.includes('No violin detected'),'Cloud failure remains unknown; motion analysis stays enabled');
+ await mode('uncertain');$('retry-detection').click();await wait(()=>$('instrument-status').textContent.includes('uncertain'),'Uncertain branch');check(!$('analyze').disabled,'Ambiguous instrument result is supported');
+ // A generated subject-free clip tests real no-person CV without external footage.
+ const canvas=document.createElement('canvas');canvas.width=180;canvas.height=320;const ctx=canvas.getContext('2d');ctx.fillStyle='#222';ctx.fillRect(0,0,180,320);const mime=['video/mp4','video/webm'].find(m=>win.MediaRecorder.isTypeSupported(m)),stream=canvas.captureStream(12),rec=new win.MediaRecorder(stream,{mimeType:mime}),chunks=[];rec.ondataavailable=e=>chunks.push(e.data);const stopped=new Promise(r=>rec.onstop=r);rec.start();for(let i=0;i<15;i++){ctx.fillStyle=i%2?'#202020':'#222222';ctx.fillRect(0,0,180,320);await sleep(100);}rec.stop();await stopped;stream.getTracks().forEach(t=>t.stop());
+ await mode('no');await upload(new Blob(chunks,{type:mime}),'no-person-video.bin');await sleep(150);check(v.videoHeight>v.videoWidth&&Math.abs($('overlay').getBoundingClientRect().width-v.getBoundingClientRect().width)<1,'Portrait video preserves the exact overlay rectangle');$('analyze').click();await wait(()=>!$('results').hidden||$('status').textContent.includes('failed'),()=>$('status').textContent);
+ check(!$('results').hidden&&$('angle-range').textContent==='—'&&$('mean-speed').textContent==='—','Actual no-person footage is accepted and unavailable measurements are withheld');
+ await wait(()=>$('storage-status').textContent.includes('saved'),'No-person report saved');const final=await(await fetch('/api/motion-reports')).json();for(const item of final.reports)await fetch('/api/motion-reports/'+item.id,{method:'DELETE'});
+ check(!doc.documentElement.innerHTML.includes('sk-proj-'),'No API credential appears in the page');
+ status='passed';
+}catch(e){checks.push('ERROR '+e.message);}
+finally{for(const id of ids)await fetch('/api/motion-reports/'+id,{method:'DELETE'});}
+const result={status,checks,note:'Real MediaPipe/optical flow, decoded and generated clips, real SQLite API. Instrument-classifier branches explicitly mocked; no claim of live classifier accuracy.'};out.textContent=JSON.stringify(result,null,2);await fetch('/__motion_result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});
+</script>

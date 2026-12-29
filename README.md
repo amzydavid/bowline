@@ -1,6 +1,6 @@
 # Bowline
 
-Compare two movement clips with live right-arm tracking, hand paths, and image-space elbow angles. Violin performances are the built-in examples. The main page is intentionally small: two videos, linked playback, slow motion, alignment, and image export.
+A full-stack computer-vision project for exploring movement in uploaded videos. The interface has one video, one analysis action, a motion timeline, and a shoulder-relative wrist path. A violin performance is the example, not an upload requirement.
 
 ## Run
 
@@ -8,42 +8,64 @@ Compare two movement clips with live right-arm tracking, hand paths, and image-s
 python3 server.py
 ```
 
-Open http://127.0.0.1:8000 in Chrome. Python 3.9+ is required; the comparison page needs no API key or paid cloud service. MediaPipe downloads its model on first use. Videos and inference stay in the browser. The server remains loopback-only; this change does not deploy a public website.
+Open http://127.0.0.1:8000 in current Chrome. Python 3.9+ is required. The browser downloads the pinned MediaPipe model initially. Pose analysis and optical flow need no paid API. Instrument recognition uses a server-side OpenAI key in the ignored `.env.local` file or `OPENAI_API_KEY` environment variable, plus available API credit. Never commit the key or put it in client JavaScript.
 
-## Compare
+The current server binds to loopback. This is a working full-stack application, not a deployed public multiuser service. Existing SQLite data is preserved. Public hosting and account isolation are separate deployment work.
 
-1. Try the samples, or **Choose video** in either panel.
-2. Use the slider beneath each video to find the matching movement. Press **Start here** for each clip.
-3. **Play both**, scrub the shared timeline, or select slow motion.
-4. Toggle arm markers and hand paths. **Save image** downloads the two visible frames and overlays as a PNG.
+## Use
 
-Both clips share an elapsed timeline relative to their chosen starting points. Playback stops at the shorter remaining clip. A drift check corrects differences greater than 120 ms. Alignment is manual; movement matching is not automatic.
+1. Upload a file, or try the sample. There is no filename, extension, instrument, duration, or file-size allowlist. Actual playback depends on the browser's supported codecs.
+2. Play, pause, scrub, or slow the video. Anatomical right-arm markers attach automatically to usable pose landmarks.
+3. Select a moment and click **Analyze movement**. The next up-to-12 seconds are sampled at approximately 12 Hz using a separate decoder; the inspection player does not move.
+4. Inspect hand speed and elbow angle on the timeline, estimated hand-direction reversals, and the wrist path relative to the shoulder. Timeline, event buttons, path marker, readout, and video stay linked.
+5. Download the persisted report as JSON. Under Tracking details, inspect pixel/pose disagreements or delete saved data.
 
-Elbow measurements are 2D camera-image angles, not anatomical 3D angles or technique grades. Different camera positions and different performers limit comparisons. Green markers follow the anatomical right shoulder, elbow and wrist; purple trails show the recent wrist path. Trails clear on seeks and uncertain detections. Multiple detected people cause tracking to be withheld. There is no overall score or automatic correctness judgment.
+No violin, no person, hidden joints, ambiguous people, a short clip, or an unavailable cloud provider does not make an otherwise playable upload invalid. Unsupported measurements are withheld rather than fabricated. Extremely short clips may not contain enough movement to estimate speed or reversals.
 
-## Code
+## Purpose of each CV component
 
-- `index.html` / `style.css`: the comparison interface.
-- `compare-app.js`: two local video sources, synchronized controls, offsets, wrist trails, and PNG export.
-- `video-overlay.js`: presented-frame inference, reliable joint markers, and resize alignment.
-- `pose-model.js` / `pose-quality.js`: pinned MediaPipe Full model and landmark visibility checks.
-- `arm-metrics.js`: elbow angle in the image.
-- `hero-score.js`: the existing decorative score animation; reduced motion is respected.
+| Component | Purpose |
+| --- | --- |
+| MediaPipe Pose Full | Locate the right shoulder, elbow and wrist, with the other shoulder as a scale reference. |
+| Time-aware smoothing and derivatives | Measure changes across actual decoded timestamps rather than playback speed or wall-clock time. |
+| Shoulder-relative coordinates | Reduce sensitivity to body translation and image scale; units are shoulder widths, not centimetres. |
+| Principal-axis reversal detection | Find approximate wrist-direction changes with explicit prominence/time gates, not confirmed bow strokes. |
+| Pyramidal Lucas–Kanade optical flow | Cross-check wrist movement against textured pixel patches, using forward/backward consistency. Differences link back to the source frame. |
+| Cloud instrument recognition | Independently inspect visible violin and possible bowing evidence in a few actual frames, rather than guessing from arm pose or filename. |
 
-The old analysis, manual review, storage, teacher-reference, and cloud-review modules remain in the repository for reference and existing data compatibility. They are not loaded by the new main page. Their old browser tests target the previous interface. Local SQLite history and private API configuration are preserved. See `docs/backend.md`, `docs/teaching-rules.md`, and `docs/judge.md` for the archived workflow. No teacher-validated technique classifier exists.
+There are no technique grades or universal correct-angle targets. All measurements are 2D and camera-dependent. Smoothing and engineering thresholds are not validated anatomical or musical standards. Optical-flow agreement is not proof that a landmark is correctly placed.
 
-## Tests
+Instrument recognition automatically checks up to four snapshots after upload and checks the analyzed passage when an earlier successful check covers a different part of the clip. Duplicate decoded timestamps are removed; even a single-frame clip can be checked for instrument presence. A bowing estimate requires evidence across multiple moments and never establishes sound, force, tone, or physical string contact. Results are yes/no/uncertain, scoped to sampled frames. Cloud failure is unavailable, never an invented no-violin result. A no-violin result keeps general movement analysis enabled. No paid loop runs during ordinary playback.
 
-`tests/comparison-browser.html` exercises the current page with actual MediaPipe inference and decoded sample frames. The latest 19 checks passed: upload, duplicate-frame measurements, pause/seek, overlay positioning, resizing, manual offsets, linked playback, slow motion, marker toggles, PNG export, and no cloud API requests. Results: `tests/comparison-browser-results.json`.
+## Full-stack data flow
 
-The older cloud integration authenticated successfully, but live inference was blocked by OpenAI `credit_balance_exhausted`. It is separate from this comparison experience and does not provide grades on the current page.
+`motion-app.js` decodes and analyzes video locally, then POSTs a media-free report to `/api/motion-reports`. `server.py` validates it and stores it in SQLite (`data/bowline.sqlite3`). GET retrieves the original persisted JSON for download; PUT attaches a delayed instrument result only to the same source identity; DELETE removes it. The browser's per-load source ID prevents stale results from following a different upload.
 
-## Sample footage
+`/api/instrument-detection` is a separate bounded, server-side request. It sends JPEG snapshots to OpenAI `gpt-5.4-mini` with structured output and `store: false`. Credentials never reach the browser. Successful text classifications are cached under ignored `data/instrument-detection/`; Bowline does not write the submitted image/video bytes to disk. OpenAI's own data policies still apply to cloud requests. Reports may contain filenames, pose coordinates and visual observations. Local host/origin checks and size limits protect writes.
 
-The workspace already contains the two authorized sample recordings. A fresh clone requires restoring the samples with `python3 scripts/download-demos.py` and preparing the playing-only copies using `scripts/prepare-jig-demo.py` and `scripts/prepare-stroh-demo.py` (optional PyAV dependency). See [media attribution](media/ATTRIBUTION.md). They are licensed CC BY 3.0 works, not public-domain footage. Sample credits remain available in the page footer and are included in exported comparisons containing those samples. Uploaded videos receive no sample attribution.
+## Code map
 
-## Short showcase
+- `motion-app.js`: upload, playback, analysis orchestration, plots, linked inspection and persistence.
+- `video-frames.js`: independent decoded-frame sampling and bounded snapshot preparation.
+- `motion-analysis.js`: normalized paths, time-aware speed, angles and movement events.
+- `optical-flow.js`: sparse pyramidal Lucas–Kanade and forward/backward checks.
+- `video-overlay.js`, `pose-model.js`, `pose-quality.js`: real-frame pose inference and aligned markers.
+- `instrument_detection.py`: visual instrument/bowing classification, uncertainty, cache and provider failures.
+- `motion_store.py`, `server.py`: validation, SQLite persistence and HTTP API.
+- `hero-score.js`: fast, contiguous decorative score; OS reduced-motion is respected.
 
-**Watch demo · 15s** opens the current product showcase with standard video controls, captions, sample credits, and a plain Bowline closing wordmark. Closing the dialog pauses its video. The decorative score is above the comparison and travels 2.5× faster with compact repeated tiles; operating-system reduced motion disables its animation automatically.
+Old comparison, teacher-reference, manual-review and grading UI modules are retained as archived work but are not loaded by the current page. The previous comparison showcase is also archived and is not presented as a demonstration of this new workflow. The pending external-footage permission draft has not been sent, and that footage is not used.
 
-Rebuild the silent film with `python3 scripts/record-showcase.py` and `python3 scripts/finish-showcase.py` (the finishing script requires optional PyAV). These tools use an isolated browser profile/database and only the authorized sample recordings. They are not runtime dependencies.
+## Verification and limits
+
+- Synthetic motion tests cover time deltas, normalization, scaling/translation, gaps, duplicate timestamps, multiple people and reversal evidence.
+- Synthetic optical-flow tests cover known displacement, disagreement, low texture and absent evidence.
+- 26 mocked instrument tests cover valid/uncertain/non-violin states, one-frame inputs, output evidence, missing keys, credit failure and caching. These are not a classifier accuracy evaluation.
+- 6 store/API tests cover real SQLite round trips, source-bound updates, deletion, media rejection and cross-origin rejection.
+- Chrome integration uses actual MediaPipe inference, optical flow, decoded sample footage, a generated no-person clip, and explicitly mocked instrument outcomes. See `tests/motion-browser-results.json`.
+- A real 12-second sample passage produced 145 usable arm poses. Optical flow found 95 agreeing and 9 differing checks; 40 were withheld. Those counts describe this smoke test, not independently measured pose accuracy.
+- The live instrument request remains blocked by OpenAI API credit exhaustion. Motion analysis, report storage and downloads work independently. See `tests/motion-live-results.json`.
+
+## Sample and licensing
+
+The current workspace contains the authorized silent Katy Adelson sample. Restore optional sample assets in a new clone using the scripts documented in [media attribution](media/ATTRIBUTION.md). The performance is licensed CC BY 3.0, not public domain. Source, changes and credits are linked in the app. No new external music recordings were downloaded for this version.

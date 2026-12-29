@@ -1,0 +1,7 @@
+{
+  "instrument": "AI instrument check needs API credit. Motion analysis is ready.",
+  "status": "Analysis ready. Scrub the timeline to inspect a moment.",
+  "storage": "Analysis saved to the server. No video or images stored.",
+  "quality": "145/145 sampled arm poses usable \u00b7 145 frames with a shoulder baseline. 10.0\u201322.0s analyzed.",
+  "flow": "Optical flow: 95/104 local pixel-motion checks agree with the wrist estimate; 9 differ. 40 checks withheld."
+}

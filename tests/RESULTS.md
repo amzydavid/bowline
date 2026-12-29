@@ -164,3 +164,15 @@ HTML nesting, unique IDs, JavaScript syntax, and whitespace checks passed. Deskt
 The arpeggio is directly beneath the header, flows 2.5× faster, and uses four contiguous compact tiles. The score’s displayed musical tempo and vertical note placements remain unchanged. Reduced-motion disables decorative motion; there is no animation pause button.
 
 15 real Chrome showcase checks passed: top placement, travel speed, loop coverage, actual movement, video dialog opening/playback/close, comparison pausing, 15-second metadata, standard video controls, reduced-motion behavior, and phone layout. The current comparison interface is shown with actual sample videos and real MediaPipe overlays. The film is 1280×800 H.264 at30fps, silent, and closes with the Bowline text wordmark. Sample credits are available beside its player. No generated technique grades or new music were added.
+
+## Current single-video motion app
+
+The main page now loads `motion-app.js`. Comparison, grading, teacher forms, old cloud coaching, and the comparison showcase are archived and are not part of this interface.
+
+- 28 Chrome integration checks passed using actual MediaPipe inference, optical flow, decoded footage and a generated portrait/no-person video. They cover generic filename/MIME uploads, no subject gating, analysis, cancellation, non-violin processing, timeline jumps, normalized paths, resizing, playback, slow motion, SQLite storage, data download/deletion, uncertainty and provider failures. Classifier outcomes are explicitly mocked for this suite.
+- 26 instrument-detector validation/mocked-provider tests passed, including one-frame presence, temporal bowing evidence, non-violin/uncertain states, cache handling and credit failures. This does not measure classifier accuracy.
+- 6 Python report/API tests passed, including real HTTP/SQLite round trips, same-source updates, source mismatch rejection and origin protection.
+- Synthetic motion tests passed for normalization, time-aware smoothing, irregular cadence, gaps, seeks, duplicate timestamps, ambiguity and movement reversals. Synthetic Lucas–Kanade tests passed for known pixel displacement, model/flow disagreement, low texture and missing input.
+- A real production-server smoke check processed 145 usable poses over a 12-second sample. Pixel-flow checks: 95 agree, 9 differ, 40 withheld. The report saved successfully and only that test report was deleted afterward.
+- The live OpenAI instrument call remains blocked by exhausted API credit. The UI reports unavailable and leaves motion analysis working. No live classifier-success or accuracy claim is made.
+- Desktop/mobile layouts were inspected, and the fast hero/reduced-motion behavior is retained. The app and database are running locally; public multiuser hosting has not been deployed.
