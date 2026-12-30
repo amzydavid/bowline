@@ -176,3 +176,9 @@ The main page now loads `motion-app.js`. Comparison, grading, teacher forms, old
 - A real production-server smoke check processed 145 usable poses over a 12-second sample. Pixel-flow checks: 95 agree, 9 differ, 40 withheld. The report saved successfully and only that test report was deleted afterward.
 - The live OpenAI instrument call remains blocked by exhausted API credit. The UI reports unavailable and leaves motion analysis working. No live classifier-success or accuracy claim is made.
 - Desktop/mobile layouts were inspected, and the fast hero/reduced-motion behavior is retained. The app and database are running locally; public multiuser hosting has not been deployed.
+
+## Funded instrument API smoke check
+
+After API credit was added, the real sample request completed successfully and identified a visible violin with possible bowing. A generated blank scene completed successfully with no violin and no bowing. The positive result was reused from cache on the follow-up run; blank-scene recognition used the live model. Model: gpt-5.4-mini-2026-03-17.
+
+The first blank-scene attempt exposed a response-validation issue: absence may legitimately have no object-evidence timestamps. Positive observations still require supporting sampled timestamps; absence now keeps its empty evidence list while the response records the actual checked frames separately. A regression test was added; all 27 instrument tests pass. This does not establish general classifier accuracy. See tests/instrument-live-results.json.

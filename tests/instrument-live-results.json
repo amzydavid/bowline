@@ -1,0 +1,39 @@
+{
+  "sample": {
+    "httpStatus": 200,
+    "status": "complete",
+    "violinPresent": "yes",
+    "instrument": "violin",
+    "visuallyBowing": "yes",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "cached": true,
+    "evidence": {
+      "violinTimestamps": [
+        0,
+        2.636,
+        5.3053,
+        7.9746
+      ],
+      "bowingTimestamps": [
+        0,
+        2.636,
+        5.3053,
+        7.9746
+      ]
+    },
+    "ui": "Violin visible in sampled frames \u00b7 possible bowing motion."
+  },
+  "note": "Small live API smoke checks, not a representative accuracy evaluation.",
+  "generatedBlankScene": {
+    "httpStatus": 200,
+    "status": "complete",
+    "violinPresent": "no",
+    "instrument": "none",
+    "visuallyBowing": "no",
+    "model": "gpt-5.4-mini-2026-03-17",
+    "evidence": {
+      "violinTimestamps": [],
+      "bowingTimestamps": []
+    }
+  }
+}

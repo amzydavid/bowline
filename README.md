@@ -60,11 +60,11 @@ Old comparison, teacher-reference, manual-review and grading UI modules are reta
 
 - Synthetic motion tests cover time deltas, normalization, scaling/translation, gaps, duplicate timestamps, multiple people and reversal evidence.
 - Synthetic optical-flow tests cover known displacement, disagreement, low texture and absent evidence.
-- 26 mocked instrument tests cover valid/uncertain/non-violin states, one-frame inputs, output evidence, missing keys, credit failure and caching. These are not a classifier accuracy evaluation.
+- 27 mocked instrument tests cover valid/uncertain/non-violin states, one-frame inputs, output evidence, missing keys, credit failure and caching. These are not a classifier accuracy evaluation.
 - 6 store/API tests cover real SQLite round trips, source-bound updates, deletion, media rejection and cross-origin rejection.
 - Chrome integration uses actual MediaPipe inference, optical flow, decoded sample footage, a generated no-person clip, and explicitly mocked instrument outcomes. See `tests/motion-browser-results.json`.
 - A real 12-second sample passage produced 145 usable arm poses. Optical flow found 95 agreeing and 9 differing checks; 40 were withheld. Those counts describe this smoke test, not independently measured pose accuracy.
-- The live instrument request remains blocked by OpenAI API credit exhaustion. Motion analysis, report storage and downloads work independently. See `tests/motion-live-results.json`.
+- Live instrument recognition now works with funded API credit: the authorized violin sample returned violin present / possible bowing; a generated blank scene returned no violin / no bowing. These two smoke checks are not a representative accuracy evaluation. See `tests/instrument-live-results.json`. The earlier credit-exhaustion run is retained in `tests/motion-live-results.json` as historical evidence.
 
 ## Sample and licensing
 

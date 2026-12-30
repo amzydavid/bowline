@@ -88,6 +88,14 @@ class DetectionTests(unittest.TestCase):
     def test_rejects_conflicting_classification(self):
         result = classification('guitar'); result['violinPresent'] = 'yes'
         self.assertRaises(ValueError, detection.validate_detection_result, result, [1, 2, 3])
+    def test_empty_scene_can_report_absence_without_object_timestamps(self):
+        result = classification()
+        result.update(violinPresent='no', instrument='none', visuallyBowing='no')
+        result['evidence'] = {'violinTimestamps': [], 'bowingTimestamps': []}
+        checked = detection.validate_detection_result(result, [1, 2, 3])
+        self.assertEqual(checked['violinPresent'], 'no')
+        self.assertEqual(checked['evidence']['violinTimestamps'], [])
+
     def test_definite_detection_requires_evidence(self):
         result = classification(); result['evidence']['violinTimestamps'] = []
         self.assertRaises(ValueError, detection.validate_detection_result, result, [1, 2, 3])
